@@ -15,7 +15,7 @@ pub fn global_menu_running() -> bool {
     let Ok(dir) = std::fs::read_dir("/proc") else { return false };
     dir.flatten().any(|e| {
         let name = e.file_name();
-        name.to_str().is_some_and(|n| n.bytes().all(|b| b.is_ascii_digit())) && std::fs::read_to_string(e.path().join("comm")).is_ok_and(|c| c.trim() == "quickshell")
+        name.to_str().is_some_and(|n| n.bytes().all(|b| b.is_ascii_digit())) && std::fs::read_to_string(e.path().join("comm")).is_ok_and(|c| matches!(c.trim(), "quickshell" | "qs"))
     })
 }
 
