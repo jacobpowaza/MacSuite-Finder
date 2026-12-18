@@ -191,7 +191,7 @@ pub fn item_menu(info: &SelectionInfo, tag_colors: Vec<gfx::Color>) -> Vec<MenuI
             title: "Share".into(),
             symbol: Some("square.and.arrow.up"),
             enabled: true,
-            items: share_menu(n),
+            items: share_menu(info),
         });
         v.push(MenuItem::Separator);
     }
@@ -208,14 +208,27 @@ pub fn item_menu(info: &SelectionInfo, tag_colors: Vec<gfx::Color>) -> Vec<MenuI
 }
 
 /// Shared by the toolbar pull-down, Action and the item context menu.
-pub fn share_menu(count: usize) -> Vec<MenuItem<Cmd>> {
-    let mut v = Vec::new();
+pub fn share_menu(info: &SelectionInfo) -> Vec<MenuItem<Cmd>> {
+    let count = info.count;
+    let title = info.single_name.clone().unwrap_or_else(|| format!("{count} selected items"));
+    let (detail, symbol) = if count > 1 {
+        ("Multiple items", "doc.on.doc")
+    } else if info.all_dirs {
+        ("Folder", "folder")
+    } else {
+        ("File", "doc")
+    };
+    let mut v = vec![
+        MenuItem::SelectionPreview { title, detail: detail.into(), symbol },
+        MenuItem::Separator,
+    ];
     if crate::airdrop::installed() {
         v.push(MenuItem::action("AirDrop", Cmd::Share(ShareTarget::AirDrop)).with_symbol("airdrop"));
     }
     if crate::launch::mail_available() {
         v.push(MenuItem::action("Mail", Cmd::Share(ShareTarget::Mail)).with_symbol("envelope"));
     }
+    if v.len() > 2 { v.push(MenuItem::Separator); }
     let title = if count == 1 { "Copy".to_string() } else { format!("Copy {count} Items") };
     v.push(MenuItem::action(title, Cmd::Share(ShareTarget::Clipboard)).with_symbol("doc.on.doc"));
     v

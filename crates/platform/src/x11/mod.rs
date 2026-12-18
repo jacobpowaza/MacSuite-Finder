@@ -905,6 +905,7 @@ impl Backend {
         let (anchor, gravity) = match pl.gravity {
             Gravity::Below => ((-1, 1), (1, 1)),
             Gravity::BelowCentered => ((0, 1), (0, 1)),
+            Gravity::Above => ((-1, -1), (1, -1)),
             Gravity::BottomRight => ((-1, -1), (1, 1)),
             Gravity::Right => ((1, -1), (1, 1)),
             Gravity::Center => ((0, 0), (0, 0)),

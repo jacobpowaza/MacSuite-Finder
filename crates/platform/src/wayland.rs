@@ -479,6 +479,7 @@ impl Backend {
         let (anchor, gravity) = match pl.gravity {
             Gravity::Below => (Anchor::BottomLeft, G::BottomRight),
             Gravity::BelowCentered => (Anchor::Bottom, G::Bottom),
+            Gravity::Above => (Anchor::TopLeft, G::TopRight),
             Gravity::BottomRight => (Anchor::TopLeft, G::BottomRight),
             Gravity::Right => (Anchor::TopRight, G::BottomRight),
             Gravity::Center => (Anchor::None, G::None),
@@ -642,6 +643,7 @@ impl Backend {
     pub fn minimize(&self, id: WindowId) {
         if let Some(Win { kind: WinKind::Toplevel(w), .. }) = self.windows.get(&id) {
             w.set_minimized();
+            hyprland_minimize();
         }
     }
 
@@ -1527,3 +1529,48 @@ impl ProvidesRegistryState for Backend {
 }
 
 smithay_client_toolkit::delegate_dispatch2!(Backend);
+
+/// Hyprland ignores xdg `set_minimized`. Shells that offer minimizing there (MacShell's dock and
+/// title bars) park the window on the `special:minimized` workspace, so do the same for the
+/// focused window, which is the one whose button was just clicked.
+fn hyprland_minimize() {
+    if std::env::var_os("HYPRLAND_INSTANCE_SIGNATURE").is_none() {
+        return;
+    }
+    std::thread::spawn(|| {
+        use std::process::Command;
+        let Ok(out) = Command::new("hyprctl").args(["-j", "activewindow"]).output() else { return };
+        let text = String::from_utf8_lossy(&out.stdout);
+        let field = |key: &str| json_field(&text, key);
+        let (Some(addr), Some(pid)) = (field("address"), field("pid")) else { return };
+        if pid != std::process::id().to_string() || !addr.starts_with("0x") || !addr.bytes().skip(2).all(|b| b.is_ascii_hexdigit()) {
+            return;
+        }
+        let lua = format!("hl.dsp.window.move({{ workspace = \"special:minimized\", follow = false, window = \"address:{addr}\" }})");
+        let ok = Command::new("hyprctl").args(["dispatch", &lua]).output().is_ok_and(|o| String::from_utf8_lossy(&o.stdout).trim() == "ok");
+        if !ok {
+            let _ = Command::new("hyprctl").args(["dispatch", "movetoworkspacesilent", &format!("special:minimized,address:{addr}")]).output();
+        }
+    });
+}
+
+/// The raw value of a top-level key in `hyprctl -j` output (strings without their quotes).
+fn json_field(text: &str, key: &str) -> Option<String> {
+    let at = text.find(&format!("\"{key}\""))? + key.len() + 2;
+    let rest = text[at..].trim_start().strip_prefix(':')?.trim_start();
+    let end = rest.find([',', '}', '\n'])?;
+    Some(rest[..end].trim().trim_matches('"').to_string())
+}
+
+#[cfg(test)]
+mod hypr_tests {
+    use super::json_field;
+
+    #[test]
+    fn reads_address_and_pid_from_activewindow_json() {
+        let text = "{\n    \"address\": \"0x5561d789f830\",\n    \"mapped\": true,\n    \"pid\": 2272811,\n    \"class\": \"dev.macsuite.Finder\"\n}";
+        assert_eq!(json_field(text, "address").as_deref(), Some("0x5561d789f830"));
+        assert_eq!(json_field(text, "pid").as_deref(), Some("2272811"));
+        assert_eq!(json_field(text, "nope"), None);
+    }
+}

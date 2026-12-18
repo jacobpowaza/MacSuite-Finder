@@ -12,7 +12,8 @@ First release.
 - Context menus close when you click outside them or focus leaves them.
 - `macsuite-finder trash:///` opens the Trash, so launchers can open it in this app.
 - Sidebar sections (Favorites, Locations, Tags) collapse and expand with an animation.
-- A File / Edit / View / Go / Window / Help bar slides down when the pointer touches the top edge of a window, with Settings under Finder. Setting: General ▸ menu bar. Off by default when MacShell is running, which shows the same commands in its own top bar.
+- A File / Edit / View / Go / Window / Help bar floats above each window when the desktop has no application menu of its own (Settings is under Finder). Settings ▸ General ▸ Menu bar above windows: Automatic (off when MacShell is running), Always or Never.
 - Licensed under the MIT licence.
+- Traffic-light glyphs stay on while the pointer is over any of the three buttons, and Minimize works on Hyprland.
 - Own title bar; no compositor title bar is needed.
 - Optional integrations: default file manager, Open/Save portal, Hyprland window rules.

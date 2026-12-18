@@ -85,6 +85,7 @@ pub fn apply_pref(s: &mut Settings, key: &str, value: &str) -> bool {
     match key {
         "new_window_target" => s.general.new_window_target = value.to_string(),
         "search_scope" => s.general.search_scope = value.to_string(),
+        "menu_bar" if matches!(value, "auto" | "on" | "off") => s.general.menu_bar = value.to_string(),
         // Settings ▸ Actions: "<index>|<value>".
         "action_icon" | "action_show_for" => {
             let Some((i, v)) = value.split_once('|') else { return false };
@@ -196,10 +197,18 @@ impl SettingsWin {
             ("reopen", "Reopen windows when launching", &mut s.general.reopen_windows),
             ("archives", "Open archives as folders", &mut s.general.open_archives),
             ("follow", "Follow Folder in the terminal", &mut s.general.follow_folder),
-            ("menubar", "Show menu bar when pointing at the top edge", &mut s.general.window_menu_bar),
         ] {
             y += 26.0;
             row_checkbox(ui, id.with(name), x, y, label, value, &mut out.changed);
+        }
+        y += 39.0;
+        widgets::section_label(ui, x, y, "Menu bar above windows:");
+        y += 22.0;
+        let bar_modes = [("auto", "Automatic (not with MacShell)"), ("on", "Always"), ("off", "Never")];
+        let bar_cur = bar_modes.iter().find(|(k, _)| *k == s.general.menu_bar).map(|m| m.1).unwrap_or(bar_modes[0].1);
+        if let Some(r) = widgets::popup(ui, id.with("menubar"), rect(48.0, y, 284.0, 24.0), bar_cur, None) {
+            let items = bar_modes.iter().map(|(k, l)| MenuItem::action(*l, Cmd::SetPref("menu_bar", k.to_string())).checked(s.general.menu_bar == *k)).collect();
+            out.menu = Some((items, r));
         }
         y += 39.0;
         // Default file manager (not in Finder: macOS has no choice to make).

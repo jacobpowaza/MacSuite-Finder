@@ -135,6 +135,8 @@ pub enum Gravity {
     Below,
     /// Below the anchor, horizontally centered.
     BelowCentered,
+    /// Above the anchor, left edges aligned (a bar floating over a window's top edge).
+    Above,
     /// To the bottom right of the anchor point (context menus, submenus).
     BottomRight,
     /// To the right of the anchor, top aligned (submenus).

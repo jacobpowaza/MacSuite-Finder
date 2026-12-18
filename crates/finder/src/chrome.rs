@@ -33,16 +33,23 @@ pub fn window_frame(ui: &mut Ui, r: Rect, radius: f32) {
 pub fn traffic_lights(ui: &mut Ui, active: bool, fullscreen: bool) {
     let group = rect(m::TRAFFIC_FIRST_CENTER - 13.0, m::TRAFFIC_FIRST_CENTER - 13.0, m::TRAFFIC_PITCH * 2.0 + 26.0, 26.0);
     let gid = Id::new("traffic");
+    // The group is registered first so the buttons, registered after it, sit on top of it. Only the
+    // topmost region counts as hovered, so the group is hovered between the buttons and a button
+    // is hovered over its own circle: the glyphs show for either.
     let gr = ui.interact(gid, group, Sense::HOVER);
-    let show_glyphs = gr.hovered || ui.st.active.is_some_and(|a| a == gid.with(0) || a == gid.with(1) || a == gid.with(2));
-    let colors = [Color::hex(0xFF5F57), Color::hex(0xFEBC2E), Color::hex(0x28C840)];
-    let dark = ui.is_dark();
+    let d = m::TRAFFIC_DIAMETER;
+    let mut buttons = Vec::with_capacity(3);
     for i in 0..3 {
         let c = pt(m::TRAFFIC_FIRST_CENTER + m::TRAFFIC_PITCH * i as f32, m::TRAFFIC_FIRST_CENTER);
-        let d = m::TRAFFIC_DIAMETER;
         let r = rect(c.x - d * 0.5, c.y - d * 0.5, d, d);
-        let id = gid.with(i);
-        let resp = ui.interact_rounded(id, r.inset(-2.0), 9.0, Sense::CLICK);
+        let resp = ui.interact_rounded(gid.with(i), r.inset(-2.0), 9.0, Sense::CLICK);
+        buttons.push((r, resp));
+    }
+    let show_glyphs = gr.hovered || buttons.iter().any(|(_, r)| r.hovered || r.held);
+    let colors = [Color::hex(0xFF5F57), Color::hex(0xFEBC2E), Color::hex(0x28C840)];
+    let dark = ui.is_dark();
+    for (i, (r, resp)) in buttons.iter().enumerate() {
+        let r = *r;
         let enabled = !(fullscreen && i == 1);
         let lit = (active || show_glyphs) && enabled;
         let mut fill = if lit {

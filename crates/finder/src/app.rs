@@ -60,6 +60,14 @@ pub struct FinderApp {
     drag_icon: Option<DragIcon>,
     /// The surface that has keyboard focus (a window or a menu popup).
     kb_focus: Option<WindowId>,
+    /// Menu bar surfaces floating above browser windows (`menubar`), by their own window id.
+    menubars: AHashMap<WindowId, crate::menubar::BarSurface>,
+    /// Owners whose bar could not be created (do not retry every frame).
+    bar_failed: ahash::AHashSet<WindowId>,
+    /// The last press landed on a menu bar while one of its menus was open (it closed that menu).
+    bar_press: bool,
+    /// Frames each window has drawn (a bar waits until its window is surely mapped).
+    frames: AHashMap<WindowId, u32>,
     /// Items being dragged out of an archive (staged for other apps).
     archive_drag: Option<crate::archives::DragStage>,
     /// Indexed search (started in the background; not in portal mode).
@@ -140,7 +148,7 @@ impl FinderApp {
         crate::keymap::init(&settings.general.command_key);
         let text = gfx::TextSystem::new();
         let res = gfx::Resources::new(text);
-        let mut app = FinderApp { git: None, gfx: Gfx::new(res), theme: Theme::new(system_appearance(), Accent::Blue), windows: AHashMap::new(), menus: AHashMap::new(), pending_cmd: Vec::new(), exit: false, script: crate::script::Script::from_env(), jobs: crate::jobs::Jobs::new(p.waker()), progress: None, paste_seq: 0, volumes: None, volume_list: Vec::new(), drag_sources: Vec::new(), drag_icon: None, kb_focus: None, archive_drag: None, search: None, palette_handles: AHashMap::new(), ql: None, settings: Default::default(), inbox: Default::default(), sounds: sound::Sounds::new(sound::SoundPrefs::default()), last_window: None, infos: AHashMap::new(), usage: AHashMap::new(), chooser, viewopts: None, settings_win: None, offered_default: false, session: SessionState::default() };
+        let mut app = FinderApp { git: None, gfx: Gfx::new(res), theme: Theme::new(system_appearance(), Accent::Blue), windows: AHashMap::new(), menus: AHashMap::new(), pending_cmd: Vec::new(), exit: false, script: crate::script::Script::from_env(), jobs: crate::jobs::Jobs::new(p.waker()), progress: None, paste_seq: 0, volumes: None, volume_list: Vec::new(), drag_sources: Vec::new(), drag_icon: None, kb_focus: None, menubars: AHashMap::new(), bar_failed: Default::default(), bar_press: false, frames: AHashMap::new(), archive_drag: None, search: None, palette_handles: AHashMap::new(), ql: None, settings: Default::default(), inbox: Default::default(), sounds: sound::Sounds::new(sound::SoundPrefs::default()), last_window: None, infos: AHashMap::new(), usage: AHashMap::new(), chooser, viewopts: None, settings_win: None, offered_default: false, session: SessionState::default() };
         if app.script.is_some() {
             p.set_timer(crate::script::TIMER_ID, std::time::Duration::from_millis(1500));
         }
@@ -473,6 +481,82 @@ impl FinderApp {
             id = parent;
         }
         id
+    }
+
+    /// Give each ordinary window a menu bar above it, or take them away, as the setting says.
+    fn sync_menubars(&mut self, p: &mut Platform) {
+        let want = self.settings.general.menu_bar_enabled();
+        let eligible: Vec<WindowId> = if want {
+            self.windows.iter().filter(|(id, (rt, w))| w.panel.is_none() && rt.configured && !rt.state.fullscreen && self.frames.get(*id).is_some_and(|n| *n >= 3)).map(|(id, _)| *id).collect()
+        } else {
+            Vec::new()
+        };
+        let stale: Vec<WindowId> = self.menubars.iter().filter(|(_, b)| !eligible.contains(&b.owner)).map(|(id, _)| *id).collect();
+        for id in stale {
+            if let Some(mut b) = self.menubars.remove(&id) {
+                b.rt.destroy(p);
+            }
+        }
+        self.bar_failed.retain(|o| eligible.contains(o));
+        for owner in eligible {
+            if self.bar_failed.contains(&owner) || self.menubars.values().any(|b| b.owner == owner) {
+                continue;
+            }
+            let view = self.windows.get(&owner).map(|(_, w)| w.pane.view).unwrap_or_default();
+            match crate::menubar::create(p, &mut self.gfx, owner, view) {
+                Some(b) => {
+                    log::info!("menu bar surface {:?} above window {:?}", b.rt.id, owner);
+                    self.menubars.insert(b.rt.id, b);
+                }
+                None => {
+                    log::warn!("menu bar surface for window {owner:?} could not be created");
+                    self.bar_failed.insert(owner);
+                }
+            }
+        }
+    }
+
+    fn menubar_event(&mut self, p: &mut Platform, win: WindowId, ev: Event) {
+        match ev {
+            Event::Draw { win } => {
+                let Some(owner) = self.menubars.get(&win).map(|b| b.owner) else { return };
+                let view = self.windows.get(&owner).map(|(_, w)| w.pane.view).unwrap_or_default();
+                let theme = self.theme.clone();
+                let clicked = match self.menubars.get_mut(&win) {
+                    Some(b) => b.frame(p, &mut self.gfx, &theme, view),
+                    None => None,
+                };
+                if let Some((i, anchor)) = clicked {
+                    self.open_bar_menu(p, win, owner, i, anchor, view);
+                }
+            }
+            Event::PopupDone { win } => {
+                if let Some(mut b) = self.menubars.remove(&win) {
+                    self.bar_failed.insert(b.owner);
+                    b.rt.destroy(p);
+                }
+            }
+            ev => {
+                if let Some(b) = self.menubars.get_mut(&win)
+                    && let Err(e) = b.rt.handle(p, &mut self.gfx, &ev)
+                {
+                    log::error!("menu bar surface: {e}");
+                }
+            }
+        }
+    }
+
+    fn open_bar_menu(&mut self, p: &mut Platform, bar: WindowId, owner: WindowId, index: usize, anchor: gfx::Rect, view: crate::model::ViewMode) {
+        // The press that started this click already closed the menu this title had open.
+        if std::mem::take(&mut self.bar_press) {
+            return;
+        }
+        let Some((_, mut items)) = crate::menubar::menus(view).into_iter().nth(index) else { return };
+        crate::keymap::annotate_menu(&mut items);
+        self.close_all_menus(p);
+        if let Some(m) = menuhost::open(p, &mut self.gfx, owner, bar, None, items, anchor, platform::Gravity::Below, 0.0) {
+            self.menus.insert(m.rt.id, m);
+        }
     }
 
     fn close_all_menus(&mut self, p: &mut Platform) {
@@ -1961,9 +2045,17 @@ impl FinderApp {
             p.request_redraw(*id);
         }
         self.sounds = sound::Sounds::new(self.settings.sound_prefs());
+        self.bar_failed.clear();
+        self.sync_menubars(p);
     }
 
     fn close_window(&mut self, p: &mut Platform, id: WindowId) {
+        let bars: Vec<WindowId> = self.menubars.iter().filter(|(_, b)| b.owner == id).map(|(b, _)| *b).collect();
+        for b in bars {
+            if let Some(mut bar) = self.menubars.remove(&b) {
+                bar.rt.destroy(p);
+            }
+        }
         // Closing the last browser window quits: it is what the next launch reopens.
         let browser = self.windows.get(&id).is_some_and(|(_, w)| w.panel.is_none());
         if browser {
@@ -2020,9 +2112,11 @@ impl App for FinderApp {
                 }
             }
             // A press that reaches a browser window while a menu is open is outside the menu.
-            Event::PointerButton { win, pressed: true, .. } if !self.menus.is_empty() && self.windows.contains_key(win) => {
+            Event::PointerButton { win, pressed: true, .. } if !self.menus.is_empty() && (self.windows.contains_key(win) || self.menubars.contains_key(win)) => {
+                self.bar_press = self.menubars.contains_key(win);
                 self.close_all_menus(p);
             }
+            Event::PointerButton { pressed: true, .. } => self.bar_press = false,
             Event::Timer { id } if *id == MENU_FOCUS_TIMER => {
                 if self.kb_focus.is_none() && !self.menus.is_empty() {
                     self.close_all_menus(p);
@@ -2434,6 +2528,10 @@ impl App for FinderApp {
             self.drag_icon_event(p, ev);
             return;
         }
+        if self.menubars.contains_key(&win) {
+            self.menubar_event(p, win, ev);
+            return;
+        }
         if self.menus.contains_key(&win) {
             match ev {
                 Event::PopupDone { win } => {
@@ -2503,6 +2601,9 @@ impl App for FinderApp {
             if wants_menu {
                 self.show_requested_menu(p, win);
             }
+            // After the window has presented a few frames: a popup needs a mapped parent.
+            *self.frames.entry(win).or_insert(0) += 1;
+            self.sync_menubars(p);
             return;
         }
         if let Event::Configure { width, height, state, .. } = ev && w.panel.is_none() {
@@ -2531,6 +2632,7 @@ fn row_title(m: &ui::menu::MenuItem<Cmd>) -> Option<&str> {
     match m {
         MenuItem::Action { title, .. } | MenuItem::Submenu { title, .. } => Some(title),
         MenuItem::Header(t) => Some(t),
+        MenuItem::SelectionPreview { title, .. } => Some(title),
         MenuItem::Separator | MenuItem::Tags { .. } => None,
     }
 }

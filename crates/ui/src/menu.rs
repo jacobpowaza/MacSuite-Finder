@@ -49,6 +49,12 @@ pub enum MenuItem<C> {
     Separator,
     /// Small gray section title.
     Header(String),
+    /// A noninteractive summary of items being shared.
+    SelectionPreview {
+        title: String,
+        detail: String,
+        symbol: &'static str,
+    },
     /// Finder's row of colored tag dots. `state[i]`: 0 = off, 1 = on, 2 = mixed.
     Tags { colors: Vec<Color>, state: Vec<u8>, cmd: fn(usize) -> C },
 }
@@ -94,6 +100,7 @@ impl<C> MenuItem<C> {
             MenuItem::Action { .. } | MenuItem::Submenu { .. } => ITEM_H,
             MenuItem::Separator => SEPARATOR_H,
             MenuItem::Header(_) => HEADER_H,
+            MenuItem::SelectionPreview { .. } => 54.0,
             MenuItem::Tags { .. } => TAG_ROW_H,
         }
     }
@@ -168,6 +175,7 @@ impl<C: Clone> Menu<C> {
                 }
                 MenuItem::Submenu { title, .. } => text_x + text.measure(title, FONT) + 44.0,
                 MenuItem::Header(t) => TEXT_X_PLAIN + text.measure(t, FontSpec::semibold(11.0)) + 20.0,
+                MenuItem::SelectionPreview { .. } => 238.0,
                 MenuItem::Tags { colors, .. } => 20.0 + colors.len() as f32 * 26.0,
                 MenuItem::Separator => 0.0,
             };
@@ -299,6 +307,19 @@ impl<C: Clone> Menu<C> {
                 MenuItem::Header(title) => {
                     let l = ui.layout(title, FontSpec::semibold(11.0), TextOpts::single_line(row.w - 24.0, Truncate::End));
                     ui.text(&l, pt(row.x + TEXT_X_PLAIN - 3.0, row.y + (row.h - l.height) * 0.5 + 2.0), t.secondary);
+                }
+                MenuItem::SelectionPreview { title, detail, symbol } => {
+                    let preview = rect(row.x + 13.0, row.center().y - 18.0, 36.0, 36.0);
+                    ui.fill(preview, 9.0, t.accent.with_alpha(0.12));
+                    if let Some(svg) = crate::symbols::by_name(symbol) {
+                        ui.symbol(svg, preview.inset(7.0), t.accent);
+                    }
+                    let x = row.x + 59.0;
+                    let width = row.right() - x - 14.0;
+                    let name = ui.layout(title, FontSpec::semibold(13.0), TextOpts::single_line(width, Truncate::End));
+                    ui.text(&name, pt(x, row.center().y - name.height), t.label);
+                    let caption = ui.layout(detail, FontSpec::regular(11.0), TextOpts::single_line(width, Truncate::End));
+                    ui.text(&caption, pt(x, row.center().y + 2.0), t.secondary);
                 }
                 MenuItem::Tags { colors, state, cmd } => {
                     let n = colors.len();

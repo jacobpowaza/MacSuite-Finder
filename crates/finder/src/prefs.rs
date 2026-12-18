@@ -115,9 +115,21 @@ pub struct General {
     pub reopen_windows: bool,
     /// Keep the terminal and focused file pane in the same folder.
     pub follow_folder: bool,
-    /// Slide a File/Edit/View/Go/Window/Help bar down when the pointer touches the top edge of a
-    /// window. On by default unless a shell with its own app menu (MacShell) is running.
-    pub window_menu_bar: bool,
+    /// File / Edit / View / Go / Window / Help floating above each window: "auto" (only when no
+    /// shell with its own app menu, such as MacShell, is running), "on" or "off".
+    pub menu_bar: String,
+}
+
+impl General {
+    /// Whether windows get their own menu bar: decided by the setting, and for "auto" by whether
+    /// the desktop already shows application menus.
+    pub fn menu_bar_enabled(&self) -> bool {
+        match self.menu_bar.as_str() {
+            "on" => true,
+            "off" => false,
+            _ => !crate::menubar::global_menu_running(),
+        }
+    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -219,7 +231,7 @@ impl Default for General {
             vim: false,
             reopen_windows: true,
             follow_folder: true,
-            window_menu_bar: !crate::menubar::global_menu_running(),
+            menu_bar: "auto".into(),
         }
     }
 }
