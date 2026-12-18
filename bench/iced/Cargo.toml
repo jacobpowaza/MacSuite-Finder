@@ -1,0 +1,12 @@
+[package]
+name = "iced_bench"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+iced = { version = "0.14", features = ["wgpu", "advanced"] }
+
+[workspace]
+
+[profile.release]
+strip = true

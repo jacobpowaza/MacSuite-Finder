@@ -1,0 +1,72 @@
+[
+ {
+  "run": 0,
+  "env": {
+   "BENCH_MODE": "full",
+   "ICED_PRESENT_MODE": "immediate"
+  },
+  "exit": 0,
+  "wall_s": 10.384,
+  "ru_maxrss_kb": 403308,
+  "cpu_user_s": 4.392,
+  "cpu_sys_s": 0.359,
+  "cpu_percent_total": 45.8,
+  "cpu_percent_sampled_median": 40.0,
+  "app": {
+   "framework": "iced",
+   "first_frame_ms_since_spawn": 288.8,
+   "first_frame_ms_since_main": 287.6,
+   "run_s": 10.001,
+   "frames": 983,
+   "avg_fps": 98.2,
+   "interval_ms": {
+    "mean": 10.185,
+    "p50": 8.477,
+    "p95": 16.604,
+    "p99": 19.335,
+    "max": 22.914
+   },
+   "long_frames_gt_10_42ms": 426,
+   "steady_cpu_percent": 43.9,
+   "vm_hwm_kb": 404292,
+   "threads": 29,
+   "mode": "full",
+   "view_calls": 983
+  }
+ },
+ {
+  "run": 1,
+  "env": {
+   "BENCH_MODE": "full",
+   "ICED_PRESENT_MODE": "immediate"
+  },
+  "exit": 0,
+  "wall_s": 10.33,
+  "ru_maxrss_kb": 403532,
+  "cpu_user_s": 5.693,
+  "cpu_sys_s": 0.334,
+  "cpu_percent_total": 58.3,
+  "cpu_percent_sampled_median": 58.0,
+  "app": {
+   "framework": "iced",
+   "first_frame_ms_since_spawn": 253.6,
+   "first_frame_ms_since_main": 250.1,
+   "run_s": 10.006,
+   "frames": 1405,
+   "avg_fps": 140.3,
+   "interval_ms": {
+    "mean": 7.127,
+    "p50": 6.958,
+    "p95": 9.246,
+    "p99": 13.523,
+    "max": 15.701
+   },
+   "long_frames_gt_10_42ms": 43,
+   "steady_cpu_percent": 57.1,
+   "vm_hwm_kb": 404372,
+   "threads": 29,
+   "mode": "full",
+   "view_calls": 1405
+  }
+ }
+]

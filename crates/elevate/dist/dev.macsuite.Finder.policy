@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!--
+  Finder: authenticated file operations ("Authenticate…").
+  Install as /usr/share/polkit-1/actions/dev.macsuite.Finder.policy (mode 0644, root:root).
+  The helper must be installed at the exec.path below (mode 0755, root:root, NOT setuid).
+-->
+<policyconfig>
+  <vendor>MacSuite</vendor>
+  <icon_name>system-file-manager</icon_name>
+
+  <action id="dev.macsuite.Finder.modify-system-files">
+    <description>Change files owned by another user</description>
+    <message>Finder wants to make changes to files owned by another user.</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/macsuite-finder/macsuite-finder-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.allow_gui">false</annotate>
+  </action>
+</policyconfig>

@@ -1,0 +1,16 @@
+[package]
+name = "ext"
+version.workspace = true
+edition.workspace = true
+description = "Quick Actions for MacSuite Finder: discovery (own extensions, Nautilus scripts, Thunar custom actions, Dolphin service menus), conditions and execution"
+
+[dependencies]
+log.workspace = true
+libc.workspace = true
+serde.workspace = true
+toml.workspace = true
+globset = "0.4.22"
+roxmltree = "0.21"
+
+[dev-dependencies]
+tempfile = "3.27"

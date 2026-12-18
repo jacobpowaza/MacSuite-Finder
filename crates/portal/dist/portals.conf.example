@@ -1,0 +1,17 @@
+# Example xdg-desktop-portal configuration selecting MacSuite Finder as the file chooser.
+#
+# xdg-desktop-portal (1.18 and later) reads the first file it finds of
+#   <desktop>-portals.conf, then portals.conf
+# (desktop names from $XDG_CURRENT_DESKTOP, lower-cased), looking in
+#   ~/.config/xdg-desktop-portal, $XDG_CONFIG_DIRS/xdg-desktop-portal, /etc/xdg-desktop-portal,
+#   $XDG_DATA_HOME/xdg-desktop-portal, $XDG_DATA_DIRS/xdg-desktop-portal
+# and uses only that one file. Copy the [preferred] section of the file your desktop currently
+# uses (for example /usr/share/xdg-desktop-portal/hyprland-portals.conf) and add the FileChooser
+# line, otherwise other portals (screenshots, screen sharing, settings) lose their backends.
+#
+# The `macsuite-portal-integration enable` helper does this for you and keeps a backup.
+
+[preferred]
+# Keep your desktop's existing default here, e.g. "default=gnome;gtk;" or "default=hyprland;gtk;".
+default=*
+org.freedesktop.impl.portal.FileChooser=macsuite

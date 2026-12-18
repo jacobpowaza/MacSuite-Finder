@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=dev.macsuite.Finder
+Exec=@BINDIR@/macsuite-finder --dbus-activated

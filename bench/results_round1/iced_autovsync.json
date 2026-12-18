@@ -1,0 +1,98 @@
+[
+ {
+  "run": 0,
+  "env": {},
+  "exit": 0,
+  "wall_s": 10.33,
+  "ru_maxrss_kb": 374320,
+  "cpu_user_s": 1.267,
+  "cpu_sys_s": 0.454,
+  "cpu_percent_total": 16.7,
+  "cpu_percent_sampled_median": 14.0,
+  "app": {
+   "framework": "iced",
+   "first_frame_ms_since_spawn": 229.4,
+   "first_frame_ms_since_main": 228.2,
+   "run_s": 10.003,
+   "frames": 1269,
+   "avg_fps": 126.8,
+   "interval_ms": {
+    "mean": 7.889,
+    "p50": 7.045,
+    "p95": 14.02,
+    "p99": 15.037,
+    "max": 19.73
+   },
+   "long_frames_gt_10_42ms": 172,
+   "steady_cpu_percent": 14.1,
+   "vm_hwm_kb": 375820,
+   "threads": 29,
+   "mode": "virtualized",
+   "view_calls": 1269
+  }
+ },
+ {
+  "run": 1,
+  "env": {},
+  "exit": 0,
+  "wall_s": 10.356,
+  "ru_maxrss_kb": 374704,
+  "cpu_user_s": 1.004,
+  "cpu_sys_s": 0.447,
+  "cpu_percent_total": 14.0,
+  "cpu_percent_sampled_median": 12.0,
+  "app": {
+   "framework": "iced",
+   "first_frame_ms_since_spawn": 250.9,
+   "first_frame_ms_since_main": 248.8,
+   "run_s": 10.005,
+   "frames": 736,
+   "avg_fps": 73.5,
+   "interval_ms": {
+    "mean": 13.612,
+    "p50": 13.907,
+    "p95": 15.53,
+    "p99": 17.053,
+    "max": 22.718
+   },
+   "long_frames_gt_10_42ms": 701,
+   "steady_cpu_percent": 11.1,
+   "vm_hwm_kb": 375856,
+   "threads": 29,
+   "mode": "virtualized",
+   "view_calls": 736
+  }
+ },
+ {
+  "run": 2,
+  "env": {},
+  "exit": 0,
+  "wall_s": 10.379,
+  "ru_maxrss_kb": 374712,
+  "cpu_user_s": 1.15,
+  "cpu_sys_s": 0.461,
+  "cpu_percent_total": 15.5,
+  "cpu_percent_sampled_median": 12.0,
+  "app": {
+   "framework": "iced",
+   "first_frame_ms_since_spawn": 241.5,
+   "first_frame_ms_since_main": 238.7,
+   "run_s": 10.009,
+   "frames": 728,
+   "avg_fps": 72.6,
+   "interval_ms": {
+    "mean": 13.768,
+    "p50": 13.906,
+    "p95": 16.206,
+    "p99": 21.656,
+    "max": 24.109
+   },
+   "long_frames_gt_10_42ms": 694,
+   "steady_cpu_percent": 12.6,
+   "vm_hwm_kb": 375736,
+   "threads": 28,
+   "mode": "virtualized",
+   "view_calls": 728
+  }
+ }
+]

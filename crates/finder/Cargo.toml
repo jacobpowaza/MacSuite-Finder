@@ -1,0 +1,35 @@
+[package]
+name = "finder"
+version.workspace = true
+edition.workspace = true
+description = "MacSuite Finder: a macOS Tahoe Finder recreation for Wayland"
+
+[[bin]]
+name = "macsuite-finder"
+path = "src/main.rs"
+
+[dependencies]
+gfx.workspace = true
+platform.workspace = true
+ui.workspace = true
+fsx.workspace = true
+notify.workspace = true
+log.workspace = true
+env_logger.workspace = true
+ahash.workspace = true
+libc.workspace = true
+serde.workspace = true
+toml.workspace = true
+sound = { path = "../sound" }
+image.workspace = true
+resvg.workspace = true
+portal = { path = "../portal" }
+search = { path = "../search" }
+desktop = { path = "../desktop" }
+xattr.workspace = true
+icns = { version = "0.5", default-features = false, features = ["pngio"] }
+vcs = { path = "../vcs" }
+term = { path = "../term" }
+ext = { path = "../ext" }
+elevate = { path = "../elevate" }
+url.workspace = true

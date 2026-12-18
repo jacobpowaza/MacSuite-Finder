@@ -1,0 +1,15 @@
+[package]
+name = "term"
+version.workspace = true
+edition.workspace = true
+description = "Terminal engine for the Finder terminal drawer: PTY session, VT emulation, key encoding, directory following"
+
+[dependencies]
+alacritty_terminal = { version = "0.26", default-features = false }
+libc.workspace = true
+log.workspace = true
+parking_lot.workspace = true
+percent-encoding.workspace = true
+
+[dev-dependencies]
+tempfile = "3.27"

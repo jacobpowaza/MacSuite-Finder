@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>dev.macsuite.Finder</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Finder</name>
+  <summary>Browse and organize your files</summary>
+  <description>
+    <p>
+      A file manager with icon, list, column and gallery views, tabs, tags, Quick Look,
+      fast search, an undoable file-operation queue and the Trash.
+    </p>
+    <ul>
+      <li>Custom context-menu actions that run your own commands</li>
+      <li>Open and Save panels for other applications through the file chooser portal (opt-in)</li>
+      <li>Can be made the default file manager from Settings, and switched back the same way</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">dev.macsuite.Finder.desktop</launchable>
+  <provides>
+    <binary>macsuite-finder</binary>
+    <mediatype>inode/directory</mediatype>
+  </provides>
+  <categories>
+    <category>System</category>
+    <category>FileTools</category>
+    <category>FileManager</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+</component>

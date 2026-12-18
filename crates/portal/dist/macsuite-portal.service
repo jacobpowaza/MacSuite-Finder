@@ -1,0 +1,12 @@
+[Unit]
+Description=MacSuite Finder file chooser (XDG Desktop Portal backend)
+Documentation=https://flatpak.github.io/xdg-desktop-portal/docs/
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=dbus
+BusName=org.freedesktop.impl.portal.desktop.macsuite
+ExecStart=@BINDIR@/macsuite-finder --portal-backend
+Restart=on-failure
+Slice=session.slice

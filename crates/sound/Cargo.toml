@@ -1,0 +1,14 @@
+[package]
+name = "sound"
+version.workspace = true
+edition.workspace = true
+description = "Procedurally synthesized interface sound effects and a low-latency PulseAudio/PipeWire player for MacSuite Finder"
+
+[dependencies]
+# Logging facade (failures are logged once, never surfaced as panics).
+log = "0.4"
+# libpulse is loaded at runtime with dlopen so that a machine without it
+# still runs Finder (silently, without sounds) instead of failing to start.
+libloading = "0.8"
+
+[dev-dependencies]

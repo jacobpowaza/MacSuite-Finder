@@ -1,0 +1,27 @@
+[package]
+name = "platform"
+version.workspace = true
+edition.workspace = true
+description = "Windowing platform: Wayland and X11 backends for windows, popups, input, clipboard, drag and drop, compositor effects"
+
+[features]
+# X11 backend (x11rb + xkbcommon-x11). Disable for Wayland-only builds.
+default = ["x11"]
+x11 = ["dep:x11rb", "dep:xkbcommon"]
+
+[dependencies]
+smithay-client-toolkit.workspace = true
+wayland-client.workspace = true
+wayland-backend.workspace = true
+wayland-protocols.workspace = true
+calloop.workspace = true
+raw-window-handle.workspace = true
+log.workspace = true
+wayland-protocols-plasma = { version = "0.3", features = ["client"] }
+x11rb = { version = "0.13", optional = true, default-features = false, features = ["allow-unsafe-code", "cursor", "resource_manager", "render", "randr", "xfixes", "shape", "present", "dri3", "sync", "xinput", "xkb"] }
+xkbcommon = { version = "0.8", optional = true, default-features = false, features = ["x11"] }
+
+[dev-dependencies]
+wgpu.workspace = true
+pollster.workspace = true
+env_logger.workspace = true

@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.freedesktop.impl.portal.desktop.macsuite
+Exec=@BINDIR@/macsuite-finder --portal-backend
+SystemdService=macsuite-portal.service

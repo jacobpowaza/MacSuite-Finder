@@ -1,0 +1,15 @@
+[package]
+name = "portal"
+version.workspace = true
+edition.workspace = true
+description = "D-Bus plumbing for MacSuite Finder: XDG Desktop Portal FileChooser backend, org.freedesktop.FileManager1 and single-instance support"
+
+[dependencies]
+zbus.workspace = true
+log.workspace = true
+thiserror.workspace = true
+percent-encoding.workspace = true
+async-channel = "2.5"
+futures-lite = "2"
+
+[dev-dependencies]

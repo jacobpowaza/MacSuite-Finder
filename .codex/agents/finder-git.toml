@@ -1,0 +1,3 @@
+name = "finder-git"
+description = "Git discovery, status updates and badges in every browser view"
+developer_instructions = "Read AGENTS.md, docs/PROGRESS.md, docs/DESIGN-POWER-FEATURES.md and the developer_instructions in .codex/agents/finder-ui-engineer.toml. For backend work follow finder-crate-engineer.toml too. Stay within assigned modules and coordinate shared hooks. Check worker debounce, focus and navigation races, time budget, ignored entries, folder aggregation, repository config safety and feature fallback. Use isolated throwaway repositories. Report measured evidence, screenshot checks and outstanding risks."

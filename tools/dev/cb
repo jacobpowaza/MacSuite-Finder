@@ -1,0 +1,8 @@
+#!/bin/sh
+# Quiet cargo wrapper: shows only errors, code warnings, test results and the Finished line.
+# usage: tools/dev/cb build -p finder | tools/dev/cb test -p fsx
+export PATH="$HOME/.cargo/bin:$PATH"
+cd "$(dirname "$0")/../.." || exit 1
+cargo "$@" --message-format short 2>&1 \
+  | grep -vE "unused workspace dependency|^warning: .*generated [0-9]+ warning|consider removing|cargo::unused|Compiling|Checking|Blocking|Downloaded|Downloading|Locking|Adding|Updating" \
+  | grep -E "error|warning|Finished|test result|panicked|FAILED|^test " | head -"${LINES_MAX:-80}"

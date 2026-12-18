@@ -1,0 +1,188 @@
+[
+ {
+  "run": 0,
+  "env": {
+   "WGPU_BACKEND": "vulkan",
+   "BENCH_PRESENT": "immediate"
+  },
+  "exit": 0,
+  "wall_s": 10.361,
+  "ru_maxrss_kb": 303456,
+  "cpu_user_s": 0.614,
+  "cpu_sys_s": 0.452,
+  "cpu_percent_total": 10.3,
+  "cpu_percent_sampled_median": 8.0,
+  "app": {
+   "framework": "wgpu_raw",
+   "first_frame_ms_since_spawn": 209.9,
+   "first_frame_ms_since_main": 209.0,
+   "run_s": 10.013,
+   "frames": 758,
+   "avg_fps": 75.6,
+   "interval_ms": {
+    "mean": 13.227,
+    "p50": 13.822,
+    "p95": 15.507,
+    "p99": 16.733,
+    "max": 22.078
+   },
+   "long_frames_gt_10_42ms": 677,
+   "cpu_frame_ms": {
+    "mean": 0.834,
+    "p50": 0.808,
+    "p95": 1.382,
+    "p99": 1.968,
+    "max": 5.706
+   },
+   "steady_cpu_percent": 7.3,
+   "vm_hwm_kb": 289912,
+   "threads": 6,
+   "window_px": [
+    1200,
+    800
+   ],
+   "scale_factor": 1,
+   "acquire_wait_ms": {
+    "mean": 0.037,
+    "p50": 0.035,
+    "p95": 0.06,
+    "p99": 0.108,
+    "max": 0.158
+   },
+   "adapter": "NVIDIA RTX A400 / Vulkan / 620.85.02",
+   "present_call_ms": {
+    "mean": 0.112,
+    "p50": 0.105,
+    "p95": 0.175,
+    "p99": 0.297,
+    "max": 1.045
+   },
+   "present_mode": "Immediate",
+   "tiles_shaped": 490
+  }
+ },
+ {
+  "run": 0,
+  "env": {
+   "WGPU_BACKEND": "vulkan",
+   "BENCH_PRESENT": "immediate"
+  },
+  "exit": 0,
+  "wall_s": 10.327,
+  "ru_maxrss_kb": 303528,
+  "cpu_user_s": 0.825,
+  "cpu_sys_s": 0.429,
+  "cpu_percent_total": 12.1,
+  "cpu_percent_sampled_median": 10.0,
+  "app": {
+   "framework": "wgpu_raw",
+   "first_frame_ms_since_spawn": 224.0,
+   "first_frame_ms_since_main": 223.2,
+   "run_s": 10.004,
+   "frames": 1196,
+   "avg_fps": 119.5,
+   "interval_ms": {
+    "mean": 8.372,
+    "p50": 7.101,
+    "p95": 14.393,
+    "p99": 15.49,
+    "max": 18.964
+   },
+   "long_frames_gt_10_42ms": 248,
+   "cpu_frame_ms": {
+    "mean": 0.693,
+    "p50": 0.61,
+    "p95": 1.459,
+    "p99": 2.009,
+    "max": 5.985
+   },
+   "steady_cpu_percent": 9.6,
+   "vm_hwm_kb": 289992,
+   "threads": 6,
+   "window_px": [
+    1200,
+    800
+   ],
+   "scale_factor": 1,
+   "acquire_wait_ms": {
+    "mean": 0.032,
+    "p50": 0.026,
+    "p95": 0.102,
+    "p99": 0.107,
+    "max": 0.157
+   },
+   "adapter": "NVIDIA RTX A400 / Vulkan / 620.85.02",
+   "present_call_ms": {
+    "mean": 0.095,
+    "p50": 0.083,
+    "p95": 0.167,
+    "p99": 0.296,
+    "max": 1.104
+   },
+   "present_mode": "Immediate",
+   "tiles_shaped": 490
+  }
+ },
+ {
+  "run": 0,
+  "env": {
+   "WGPU_BACKEND": "vulkan",
+   "BENCH_PRESENT": "immediate"
+  },
+  "exit": 0,
+  "wall_s": 10.318,
+  "ru_maxrss_kb": 303176,
+  "cpu_user_s": 0.696,
+  "cpu_sys_s": 0.413,
+  "cpu_percent_total": 10.8,
+  "cpu_percent_sampled_median": 8.0,
+  "app": {
+   "framework": "wgpu_raw",
+   "first_frame_ms_since_spawn": 214.3,
+   "first_frame_ms_since_main": 213.4,
+   "run_s": 10.005,
+   "frames": 877,
+   "avg_fps": 87.6,
+   "interval_ms": {
+    "mean": 11.421,
+    "p50": 13.12,
+    "p95": 15.353,
+    "p99": 17.005,
+    "max": 23.326
+   },
+   "long_frames_gt_10_42ms": 557,
+   "cpu_frame_ms": {
+    "mean": 0.802,
+    "p50": 0.722,
+    "p95": 1.543,
+    "p99": 2.265,
+    "max": 5.619
+   },
+   "steady_cpu_percent": 8.1,
+   "vm_hwm_kb": 289520,
+   "threads": 6,
+   "window_px": [
+    1200,
+    800
+   ],
+   "scale_factor": 1,
+   "acquire_wait_ms": {
+    "mean": 0.035,
+    "p50": 0.032,
+    "p95": 0.068,
+    "p99": 0.108,
+    "max": 0.152
+   },
+   "adapter": "NVIDIA RTX A400 / Vulkan / 620.85.02",
+   "present_call_ms": {
+    "mean": 0.105,
+    "p50": 0.095,
+    "p95": 0.17,
+    "p99": 0.294,
+    "max": 1.438
+   },
+   "present_mode": "Immediate",
+   "tiles_shaped": 490
+  }
+ }
+]

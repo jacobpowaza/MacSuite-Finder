@@ -1,0 +1,110 @@
+[
+ {
+  "run": 0,
+  "env": {
+   "WGPU_BACKEND": "vulkan",
+   "ICED_PRESENT_MODE": "immediate",
+   "BENCH_MODE": "full"
+  },
+  "exit": 0,
+  "wall_s": 10.32,
+  "ru_maxrss_kb": 340440,
+  "cpu_user_s": 5.869,
+  "cpu_sys_s": 0.355,
+  "cpu_percent_total": 60.3,
+  "cpu_percent_sampled_median": 60.0,
+  "app": {
+   "framework": "iced",
+   "first_frame_ms_since_spawn": 249.6,
+   "first_frame_ms_since_main": 248.3,
+   "run_s": 10.001,
+   "frames": 1383,
+   "avg_fps": 138.2,
+   "interval_ms": {
+    "mean": 7.237,
+    "p50": 6.94,
+    "p95": 10.522,
+    "p99": 14.018,
+    "max": 16.513
+   },
+   "long_frames_gt_10_42ms": 74,
+   "steady_cpu_percent": 59.2,
+   "vm_hwm_kb": 341176,
+   "threads": 25,
+   "mode": "full",
+   "view_calls": 1383
+  }
+ },
+ {
+  "run": 0,
+  "env": {
+   "WGPU_BACKEND": "vulkan",
+   "ICED_PRESENT_MODE": "immediate",
+   "BENCH_MODE": "full"
+  },
+  "exit": 0,
+  "wall_s": 10.348,
+  "ru_maxrss_kb": 340356,
+  "cpu_user_s": 5.634,
+  "cpu_sys_s": 0.372,
+  "cpu_percent_total": 58.0,
+  "cpu_percent_sampled_median": 56.0,
+  "app": {
+   "framework": "iced",
+   "first_frame_ms_since_spawn": 276.7,
+   "first_frame_ms_since_main": 275.5,
+   "run_s": 10.002,
+   "frames": 1371,
+   "avg_fps": 137.0,
+   "interval_ms": {
+    "mean": 7.301,
+    "p50": 6.961,
+    "p95": 10.744,
+    "p99": 14.188,
+    "max": 17.891
+   },
+   "long_frames_gt_10_42ms": 79,
+   "steady_cpu_percent": 56.9,
+   "vm_hwm_kb": 341328,
+   "threads": 25,
+   "mode": "full",
+   "view_calls": 1371
+  }
+ },
+ {
+  "run": 0,
+  "env": {
+   "WGPU_BACKEND": "vulkan",
+   "ICED_PRESENT_MODE": "immediate",
+   "BENCH_MODE": "full"
+  },
+  "exit": 0,
+  "wall_s": 10.344,
+  "ru_maxrss_kb": 340328,
+  "cpu_user_s": 5.496,
+  "cpu_sys_s": 0.369,
+  "cpu_percent_total": 56.7,
+  "cpu_percent_sampled_median": 58.0,
+  "app": {
+   "framework": "iced",
+   "first_frame_ms_since_spawn": 279.5,
+   "first_frame_ms_since_main": 278.3,
+   "run_s": 10.003,
+   "frames": 1301,
+   "avg_fps": 130.0,
+   "interval_ms": {
+    "mean": 7.695,
+    "p50": 6.986,
+    "p95": 13.878,
+    "p99": 15.891,
+    "max": 19.519
+   },
+   "long_frames_gt_10_42ms": 137,
+   "steady_cpu_percent": 55.4,
+   "vm_hwm_kb": 341252,
+   "threads": 25,
+   "mode": "full",
+   "view_calls": 1301
+  }
+ }
+]

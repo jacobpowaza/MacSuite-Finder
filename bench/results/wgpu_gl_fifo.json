@@ -1,0 +1,188 @@
+[
+ {
+  "run": 0,
+  "env": {
+   "WGPU_BACKEND": "gl",
+   "BENCH_PRESENT": "fifo"
+  },
+  "exit": 0,
+  "wall_s": 10.08,
+  "ru_maxrss_kb": 284748,
+  "cpu_user_s": 0.701,
+  "cpu_sys_s": 0.163,
+  "cpu_percent_total": 8.6,
+  "cpu_percent_sampled_median": 8.0,
+  "app": {
+   "framework": "wgpu_raw",
+   "first_frame_ms_since_spawn": 64.5,
+   "first_frame_ms_since_main": 63.6,
+   "run_s": 10.006,
+   "frames": 725,
+   "avg_fps": 72.4,
+   "interval_ms": {
+    "mean": 13.82,
+    "p50": 13.863,
+    "p95": 15.572,
+    "p99": 17.154,
+    "max": 22.343
+   },
+   "long_frames_gt_10_42ms": 710,
+   "cpu_frame_ms": {
+    "mean": 1.022,
+    "p50": 0.96,
+    "p95": 1.616,
+    "p99": 2.504,
+    "max": 12.123
+   },
+   "steady_cpu_percent": 7.9,
+   "vm_hwm_kb": 271108,
+   "threads": 5,
+   "window_px": [
+    1200,
+    800
+   ],
+   "scale_factor": 1,
+   "acquire_wait_ms": {
+    "mean": 0.006,
+    "p50": 0.006,
+    "p95": 0.009,
+    "p99": 0.015,
+    "max": 0.016
+   },
+   "adapter": "Mesa Intel(R) Graphics (ARL) / Gl / 4.6 (Core Profile) Mesa 26.3.1-arch1.3",
+   "present_call_ms": {
+    "mean": 0.099,
+    "p50": 0.092,
+    "p95": 0.159,
+    "p99": 0.258,
+    "max": 1.347
+   },
+   "present_mode": "Fifo",
+   "tiles_shaped": 490
+  }
+ },
+ {
+  "run": 0,
+  "env": {
+   "WGPU_BACKEND": "gl",
+   "BENCH_PRESENT": "fifo"
+  },
+  "exit": 0,
+  "wall_s": 10.075,
+  "ru_maxrss_kb": 284624,
+  "cpu_user_s": 0.783,
+  "cpu_sys_s": 0.199,
+  "cpu_percent_total": 9.7,
+  "cpu_percent_sampled_median": 10.0,
+  "app": {
+   "framework": "wgpu_raw",
+   "first_frame_ms_since_spawn": 63.0,
+   "first_frame_ms_since_main": 62.2,
+   "run_s": 10.002,
+   "frames": 1239,
+   "avg_fps": 123.8,
+   "interval_ms": {
+    "mean": 8.079,
+    "p50": 7.025,
+    "p95": 14.129,
+    "p99": 15.759,
+    "max": 23.54
+   },
+   "long_frames_gt_10_42ms": 195,
+   "cpu_frame_ms": {
+    "mean": 0.68,
+    "p50": 0.631,
+    "p95": 1.165,
+    "p99": 1.697,
+    "max": 12.247
+   },
+   "steady_cpu_percent": 9.2,
+   "vm_hwm_kb": 271216,
+   "threads": 5,
+   "window_px": [
+    1200,
+    800
+   ],
+   "scale_factor": 1,
+   "acquire_wait_ms": {
+    "mean": 0.004,
+    "p50": 0.004,
+    "p95": 0.007,
+    "p99": 0.015,
+    "max": 0.029
+   },
+   "adapter": "Mesa Intel(R) Graphics (ARL) / Gl / 4.6 (Core Profile) Mesa 26.3.1-arch1.3",
+   "present_call_ms": {
+    "mean": 0.067,
+    "p50": 0.062,
+    "p95": 0.108,
+    "p99": 0.147,
+    "max": 1.338
+   },
+   "present_mode": "Fifo",
+   "tiles_shaped": 490
+  }
+ },
+ {
+  "run": 0,
+  "env": {
+   "WGPU_BACKEND": "gl",
+   "BENCH_PRESENT": "fifo"
+  },
+  "exit": 0,
+  "wall_s": 10.07,
+  "ru_maxrss_kb": 284460,
+  "cpu_user_s": 0.772,
+  "cpu_sys_s": 0.151,
+  "cpu_percent_total": 9.2,
+  "cpu_percent_sampled_median": 8.0,
+  "app": {
+   "framework": "wgpu_raw",
+   "first_frame_ms_since_spawn": 59.6,
+   "first_frame_ms_since_main": 58.7,
+   "run_s": 10.002,
+   "frames": 1155,
+   "avg_fps": 115.4,
+   "interval_ms": {
+    "mean": 8.667,
+    "p50": 7.106,
+    "p95": 14.587,
+    "p99": 21.459,
+    "max": 22.622
+   },
+   "long_frames_gt_10_42ms": 260,
+   "cpu_frame_ms": {
+    "mean": 0.69,
+    "p50": 0.6,
+    "p95": 1.207,
+    "p99": 2.25,
+    "max": 14.716
+   },
+   "steady_cpu_percent": 8.6,
+   "vm_hwm_kb": 271148,
+   "threads": 5,
+   "window_px": [
+    1200,
+    800
+   ],
+   "scale_factor": 1,
+   "acquire_wait_ms": {
+    "mean": 0.004,
+    "p50": 0.004,
+    "p95": 0.007,
+    "p99": 0.015,
+    "max": 0.016
+   },
+   "adapter": "Mesa Intel(R) Graphics (ARL) / Gl / 4.6 (Core Profile) Mesa 26.3.1-arch1.3",
+   "present_call_ms": {
+    "mean": 0.068,
+    "p50": 0.059,
+    "p95": 0.107,
+    "p99": 0.262,
+    "max": 1.268
+   },
+   "present_mode": "Fifo",
+   "tiles_shaped": 490
+  }
+ }
+]

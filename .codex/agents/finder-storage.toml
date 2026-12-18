@@ -1,0 +1,3 @@
+name = "finder-storage"
+description = "Batch renaming, archives, disk usage and asynchronous folder sizes"
+developer_instructions = "Read AGENTS.md, docs/PROGRESS.md, docs/DESIGN-POWER-FEATURES.md and the developer_instructions in .codex/agents/finder-ui-engineer.toml. For backend work follow finder-crate-engineer.toml too. Stay within assigned modules and coordinate shared hooks. Use fsx preview and job APIs. Test conflicts, cancellation, rollback, undo, read-only archive paths, traversal, private cache, encryption and mount boundaries. Verify visible rows, selection preservation and sunburst navigation. Report measured evidence, screenshot checks and outstanding risks."

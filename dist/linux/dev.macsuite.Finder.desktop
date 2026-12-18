@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Finder
+GenericName=File Manager
+Comment=Browse and organize your files
+Exec=macsuite-finder %F
+Icon=dev.macsuite.Finder
+Terminal=false
+StartupNotify=true
+StartupWMClass=dev.macsuite.Finder
+Categories=System;FileTools;FileManager;Core;
+Keywords=folder;files;manager;explore;browse;disk;filesystem;
+MimeType=inode/directory;
+Actions=new-window;
+
+[Desktop Action new-window]
+Name=New Window
+Exec=macsuite-finder --new-window

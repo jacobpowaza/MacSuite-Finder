@@ -1,0 +1,107 @@
+[
+ {
+  "run": 0,
+  "env": {
+   "WGPU_BACKEND": "vulkan",
+   "ICED_PRESENT_MODE": "immediate"
+  },
+  "exit": 0,
+  "wall_s": 10.311,
+  "ru_maxrss_kb": 311936,
+  "cpu_user_s": 1.03,
+  "cpu_sys_s": 0.413,
+  "cpu_percent_total": 14.0,
+  "cpu_percent_sampled_median": 12.0,
+  "app": {
+   "framework": "iced",
+   "first_frame_ms_since_spawn": 203.0,
+   "first_frame_ms_since_main": 201.7,
+   "run_s": 10.014,
+   "frames": 851,
+   "avg_fps": 84.9,
+   "interval_ms": {
+    "mean": 11.781,
+    "p50": 13.346,
+    "p95": 15.172,
+    "p99": 17.32,
+    "max": 23.448
+   },
+   "long_frames_gt_10_42ms": 585,
+   "steady_cpu_percent": 11.7,
+   "vm_hwm_kb": 312836,
+   "threads": 25,
+   "mode": "virtualized",
+   "view_calls": 851
+  }
+ },
+ {
+  "run": 0,
+  "env": {
+   "WGPU_BACKEND": "vulkan",
+   "ICED_PRESENT_MODE": "immediate"
+  },
+  "exit": 0,
+  "wall_s": 10.286,
+  "ru_maxrss_kb": 311960,
+  "cpu_user_s": 1.124,
+  "cpu_sys_s": 0.462,
+  "cpu_percent_total": 15.4,
+  "cpu_percent_sampled_median": 14.0,
+  "app": {
+   "framework": "iced",
+   "first_frame_ms_since_spawn": 195.9,
+   "first_frame_ms_since_main": 194.6,
+   "run_s": 10.001,
+   "frames": 1126,
+   "avg_fps": 112.5,
+   "interval_ms": {
+    "mean": 8.89,
+    "p50": 7.184,
+    "p95": 14.862,
+    "p99": 16.263,
+    "max": 17.947
+   },
+   "long_frames_gt_10_42ms": 312,
+   "steady_cpu_percent": 13.2,
+   "vm_hwm_kb": 312832,
+   "threads": 25,
+   "mode": "virtualized",
+   "view_calls": 1126
+  }
+ },
+ {
+  "run": 0,
+  "env": {
+   "WGPU_BACKEND": "vulkan",
+   "ICED_PRESENT_MODE": "immediate"
+  },
+  "exit": 0,
+  "wall_s": 10.274,
+  "ru_maxrss_kb": 311628,
+  "cpu_user_s": 1.177,
+  "cpu_sys_s": 0.411,
+  "cpu_percent_total": 15.5,
+  "cpu_percent_sampled_median": 14.0,
+  "app": {
+   "framework": "iced",
+   "first_frame_ms_since_spawn": 202.4,
+   "first_frame_ms_since_main": 201.1,
+   "run_s": 10.007,
+   "frames": 1311,
+   "avg_fps": 130.9,
+   "interval_ms": {
+    "mean": 7.639,
+    "p50": 6.999,
+    "p95": 13.737,
+    "p99": 14.86,
+    "max": 16.612
+   },
+   "long_frames_gt_10_42ms": 131,
+   "steady_cpu_percent": 13.4,
+   "vm_hwm_kb": 312456,
+   "threads": 25,
+   "mode": "virtualized",
+   "view_calls": 1311
+  }
+ }
+]

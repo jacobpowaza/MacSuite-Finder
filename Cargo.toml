@@ -1,0 +1,59 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+gfx = { path = "crates/gfx" }
+platform = { path = "crates/platform" }
+ui = { path = "crates/ui" }
+fsx = { path = "crates/fsx" }
+
+wgpu = { version = "31", default-features = false, features = ["vulkan", "gles", "wgsl", "std"] }
+raw-window-handle = "0.6"
+smithay-client-toolkit = { version = "0.21", default-features = false, features = ["calloop", "xkbcommon"] }
+wayland-client = "0.31"
+wayland-backend = { version = "0.3", features = ["client_system"] }
+wayland-protocols = { version = "0.32", features = ["client", "staging", "unstable"] }
+calloop = "0.14"
+cosmic-text = "0.19"
+etagere = "0.2"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp", "tiff", "ico"] }
+resvg = "0.51"
+bytemuck = { version = "1", features = ["derive"] }
+pollster = "1"
+log = "0.4"
+env_logger = "0.11"
+thiserror = "2"
+crossbeam-channel = "0.5"
+parking_lot = "0.13"
+notify = "9"
+zbus = "6"
+serde = { version = "1", features = ["derive"] }
+toml = "1"
+rayon = "1.12"
+lru = "0.19"
+ahash = "0.8"
+rustix = { version = "1", features = ["fs", "process", "time", "thread"] }
+md5 = "0.8"
+url = "2"
+percent-encoding = "2"
+xattr = "1"
+libc = "0.2"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "unwind"
+opt-level = 3
+strip = "symbols"
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3

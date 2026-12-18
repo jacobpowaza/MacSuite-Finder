@@ -1,0 +1,10 @@
+target/
+reference/captures/
+*.swp
+.claude/
+CLAUDE.md
+.codex/memories/
+dist/arch/src/
+dist/arch/pkg/
+dist/arch/*.pkg.tar.*
+dist/release/

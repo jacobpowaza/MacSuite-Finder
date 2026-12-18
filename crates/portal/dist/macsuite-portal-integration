@@ -1,0 +1,245 @@
+#!/bin/sh
+# macsuite-portal-integration — opt in to (or out of) MacSuite Finder as the system file chooser.
+#
+#   macsuite-portal-integration enable    select MacSuite Finder for FileChooser portal calls
+#   macsuite-portal-integration disable   undo exactly what `enable` did
+#   macsuite-portal-integration status    show the current state (changes nothing)
+#
+# Only ~/.config/xdg-desktop-portal/portals.conf is written (honouring $XDG_CONFIG_HOME). An
+# existing file is backed up first and restored by `disable`. xdg-desktop-portal is restarted
+# with `systemctl --user` so running applications pick up the change for new dialogs.
+#
+# Requires the backend to be installed (macsuite.portal in a portal directory and the D-Bus
+# service file for org.freedesktop.impl.portal.desktop.macsuite). See portal-setup.md.
+
+set -eu
+
+KEY="org.freedesktop.impl.portal.FileChooser"
+BACKEND="macsuite"
+BUS_NAME="org.freedesktop.impl.portal.desktop.macsuite"
+
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+DIR="$CONFIG_HOME/xdg-desktop-portal"
+CONF="$DIR/portals.conf"
+BACKUP="$DIR/portals.conf.macsuite-backup"
+STATE="$DIR/.macsuite-portal-state"
+
+say() { printf '%s\n' "$*"; }
+die() { printf 'macsuite-portal-integration: %s\n' "$*" >&2; exit 1; }
+
+# Lower-cased desktop names from $XDG_CURRENT_DESKTOP, one per line.
+desktops() {
+    printf '%s\n' "${XDG_CURRENT_DESKTOP:-}" | tr ':' '\n' | tr '[:upper:]' '[:lower:]' | sed '/^$/d'
+}
+
+# System directories xdg-desktop-portal searches after the user's config directory, in order.
+system_dirs() {
+    old_ifs=$IFS
+    IFS=:
+    for d in ${XDG_CONFIG_DIRS:-/etc/xdg}; do printf '%s\n' "$d/xdg-desktop-portal"; done
+    printf '%s\n' "/etc/xdg-desktop-portal"
+    printf '%s\n' "${XDG_DATA_HOME:-$HOME/.local/share}/xdg-desktop-portal"
+    for d in ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do printf '%s\n' "$d/xdg-desktop-portal"; done
+    IFS=$old_ifs
+}
+
+# Desktop-specific files in the user's directory take precedence over portals.conf there.
+user_desktop_override() {
+    for desk in $(desktops); do
+        if [ -f "$DIR/$desk-portals.conf" ]; then
+            printf '%s\n' "$DIR/$desk-portals.conf"
+            return 0
+        fi
+    done
+    return 1
+}
+
+# The system configuration xdg-desktop-portal would use if the user had none.
+system_config() {
+    for dir in $(system_dirs); do
+        for desk in $(desktops); do
+            if [ -f "$dir/$desk-portals.conf" ]; then
+                printf '%s\n' "$dir/$desk-portals.conf"
+                return 0
+            fi
+        done
+        if [ -f "$dir/portals.conf" ]; then
+            printf '%s\n' "$dir/portals.conf"
+            return 0
+        fi
+    done
+    return 1
+}
+
+backend_installed() {
+    for dir in $(system_dirs); do
+        [ -f "$dir/portals/$BACKEND.portal" ] && return 0
+    done
+    return 1
+}
+
+# Writes the configuration from file $1 (or an empty one) with the FileChooser line set, to $2.
+compose() {
+    src="$1"
+    dst="$2"
+    if [ -n "$src" ]; then
+        cat -- "$src"
+    else
+        printf '[preferred]\ndefault=*\n'
+    fi | awk -v key="$KEY" -v value="$BACKEND" '
+        BEGIN { section = ""; done = 0 }
+        /^[ \t]*\[/ {
+            if (section == "preferred" && !done) { print key "=" value; done = 1 }
+            section = $0
+            gsub(/^[ \t]*\[|\][ \t]*$/, "", section)
+            print
+            next
+        }
+        section == "preferred" {
+            line = $0
+            sub(/^[ \t]+/, "", line)
+            if (index(line, key) == 1) {
+                rest = substr(line, length(key) + 1)
+                sub(/^[ \t]+/, "", rest)
+                if (substr(rest, 1, 1) == "=") next
+            }
+        }
+        { print }
+        END {
+            if (!done) {
+                if (section != "preferred") print "[preferred]"
+                print key "=" value
+            }
+        }
+    ' > "$dst"
+}
+
+restart_portal() {
+    if command -v systemctl >/dev/null 2>&1 &&
+        systemctl --user cat xdg-desktop-portal.service >/dev/null 2>&1; then
+        if systemctl --user restart xdg-desktop-portal.service; then
+            say "Restarted xdg-desktop-portal."
+            return 0
+        fi
+    fi
+    say "Could not restart xdg-desktop-portal with systemctl --user;"
+    say "log out and back in for the change to take effect."
+}
+
+cmd_enable() {
+    if [ -f "$STATE" ]; then
+        say "Already enabled (state file $STATE exists). Run 'disable' first to re-apply."
+        return 0
+    fi
+    if override=$(user_desktop_override); then
+        die "$override takes precedence over $CONF; add '$KEY=$BACKEND' to its [preferred] section yourself, or remove it first. Nothing was changed."
+    fi
+    if ! backend_installed; then
+        say "Warning: $BACKEND.portal was not found in any xdg-desktop-portal/portals directory;"
+        say "the setting has no effect until MacSuite Finder's portal files are installed."
+    fi
+    [ -e "$BACKUP" ] && die "a previous backup $BACKUP exists; restore or remove it first. Nothing was changed."
+
+    mkdir -p -- "$DIR"
+    tmp="$DIR/.portals.conf.macsuite-tmp.$$"
+    made_backup=0
+    # On any failure before the end, leave the user's files exactly as they were.
+    trap 'rm -f -- "$tmp" "$STATE.tmp"; [ "$made_backup" = 1 ] && [ ! -f "$STATE" ] && rm -f -- "$BACKUP"' EXIT
+    trap 'exit 1' INT TERM
+    if [ -f "$CONF" ]; then
+        cp -p -- "$CONF" "$BACKUP"
+        made_backup=1
+        base="$CONF"
+        printf 'backup\n' > "$STATE.tmp"
+        say "Backed up $CONF to $BACKUP."
+    else
+        base=$(system_config || true)
+        printf 'created\n' > "$STATE.tmp"
+        if [ -n "$base" ]; then
+            say "Starting from the system configuration $base."
+        fi
+    fi
+    compose "$base" "$tmp"
+    # Record the state first: if replacing the file then fails, `disable` still restores.
+    mv -f -- "$STATE.tmp" "$STATE"
+    mv -f -- "$tmp" "$CONF"
+    trap - EXIT INT TERM
+    say "Wrote $CONF ($KEY=$BACKEND)."
+    restart_portal
+}
+
+cmd_disable() {
+    if [ ! -f "$STATE" ]; then
+        say "Not enabled by this helper (no $STATE); nothing to undo."
+        return 0
+    fi
+    mode=$(cat -- "$STATE")
+    case "$mode" in
+        backup)
+            [ -f "$BACKUP" ] || die "backup $BACKUP is missing; $CONF was left as it is."
+            mv -f -- "$BACKUP" "$CONF"
+            say "Restored $CONF from $BACKUP."
+            ;;
+        created)
+            if [ -f "$CONF" ]; then
+                cp -p -- "$CONF" "$CONF.macsuite-removed"
+                rm -f -- "$CONF"
+                say "Removed $CONF (a copy is in $CONF.macsuite-removed)."
+            fi
+            ;;
+        *)
+            die "unrecognized state in $STATE; nothing was changed."
+            ;;
+    esac
+    rm -f -- "$STATE"
+    restart_portal
+}
+
+cmd_status() {
+    say "Desktop (XDG_CURRENT_DESKTOP): ${XDG_CURRENT_DESKTOP:-<unset>}"
+    if [ -f "$STATE" ]; then
+        say "Helper state: enabled ($(cat -- "$STATE"))"
+    else
+        say "Helper state: not enabled"
+    fi
+    if override=$(user_desktop_override); then
+        effective="$override"
+    elif [ -f "$CONF" ]; then
+        effective="$CONF"
+    else
+        effective=$(system_config || true)
+    fi
+    if [ -n "$effective" ]; then
+        say "Effective portal configuration: $effective"
+        line=$(grep -E "^[[:space:]]*$KEY[[:space:]]*=" -- "$effective" | tail -n 1 || true)
+        say "  FileChooser: ${line:-<not set; default backend>}"
+    else
+        say "Effective portal configuration: <none; legacy UseIn matching>"
+    fi
+    if backend_installed; then
+        say "Backend portal file: installed"
+    else
+        say "Backend portal file: not found"
+    fi
+    if command -v dbus-send >/dev/null 2>&1; then
+        if dbus-send --session --print-reply --dest=org.freedesktop.DBus /org/freedesktop/DBus \
+            org.freedesktop.DBus.ListActivatableNames 2>/dev/null | grep -q "\"$BUS_NAME\""; then
+            say "D-Bus activation: available"
+        else
+            say "D-Bus activation: not available (service file not installed?)"
+        fi
+    fi
+}
+
+case "${1:-}" in
+    enable) cmd_enable ;;
+    disable) cmd_disable ;;
+    status) cmd_status ;;
+    -h | --help | help)
+        sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+        ;;
+    *)
+        printf 'usage: %s enable|disable|status\n' "${0##*/}" >&2
+        exit 2
+        ;;
+esac

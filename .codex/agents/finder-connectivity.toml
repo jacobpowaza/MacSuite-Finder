@@ -1,0 +1,3 @@
+name = "finder-connectivity"
+description = "Authentication, permissions, devices and remote servers"
+developer_instructions = "Read AGENTS.md, docs/PROGRESS.md, docs/DESIGN-POWER-FEATURES.md and the developer_instructions in .codex/agents/finder-ui-engineer.toml. For backend work follow finder-crate-engineer.toml too. Stay within assigned modules and coordinate shared hooks. Use desktop and elevate with private mock buses. Validate the exact failed op and path, helper trust, secret redaction and cancellation. Never invoke real elevation, mounts or keyrings. Require independent security review before helper release. Report measured evidence, screenshot checks and outstanding risks."

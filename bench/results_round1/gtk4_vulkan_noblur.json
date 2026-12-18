@@ -1,0 +1,114 @@
+[
+ {
+  "run": 0,
+  "env": {
+   "BENCH_BLUR": "0"
+  },
+  "exit": 0,
+  "wall_s": 10.384,
+  "ru_maxrss_kb": 333216,
+  "cpu_user_s": 1.211,
+  "cpu_sys_s": 0.4,
+  "cpu_percent_total": 15.5,
+  "cpu_percent_sampled_median": 12.0,
+  "app": {
+   "framework": "gtk4",
+   "first_frame_ms_since_spawn": 267.9,
+   "first_frame_ms_since_main": 251.4,
+   "run_s": 10.004,
+   "frames": 1039,
+   "avg_fps": 103.8,
+   "interval_ms": {
+    "mean": 9.637,
+    "p50": 7.28,
+    "p95": 14.672,
+    "p99": 20.922,
+    "max": 26.512
+   },
+   "long_frames_gt_10_42ms": 390,
+   "cpu_frame_ms": {
+    "mean": 1.06,
+    "p50": 0.798,
+    "p95": 2.364,
+    "p99": 3.684,
+    "max": 23.235
+   },
+   "steady_cpu_percent": 12.7,
+   "vm_hwm_kb": 317736,
+   "threads": 11,
+   "window_px": [
+    1200,
+    800
+   ],
+   "gsk_renderer": "GskVulkanRenderer",
+   "blur": false,
+   "item_binds": 2272,
+   "content_height": 44400,
+   "presentation_interval_ms": {
+    "mean": 9.608,
+    "p50": 6.945,
+    "p95": 13.892,
+    "p99": 27.774,
+    "max": 27.783
+   },
+   "presentation_long_frames": 371,
+   "first_paint_minus_first_tick_ms": 23.24
+  }
+ },
+ {
+  "run": 1,
+  "env": {
+   "BENCH_BLUR": "0"
+  },
+  "exit": 0,
+  "wall_s": 10.393,
+  "ru_maxrss_kb": 332956,
+  "cpu_user_s": 1.066,
+  "cpu_sys_s": 0.397,
+  "cpu_percent_total": 14.1,
+  "cpu_percent_sampled_median": 12.0,
+  "app": {
+   "framework": "gtk4",
+   "first_frame_ms_since_spawn": 260.3,
+   "first_frame_ms_since_main": 240.7,
+   "run_s": 10.004,
+   "frames": 718,
+   "avg_fps": 71.7,
+   "interval_ms": {
+    "mean": 13.952,
+    "p50": 13.902,
+    "p95": 17.764,
+    "p99": 23.138,
+    "max": 24.912
+   },
+   "long_frames_gt_10_42ms": 679,
+   "cpu_frame_ms": {
+    "mean": 1.428,
+    "p50": 1.151,
+    "p95": 3.17,
+    "p99": 5.321,
+    "max": 22.359
+   },
+   "steady_cpu_percent": 10.9,
+   "vm_hwm_kb": 317604,
+   "threads": 11,
+   "window_px": [
+    1200,
+    800
+   ],
+   "gsk_renderer": "GskVulkanRenderer",
+   "blur": false,
+   "item_binds": 2272,
+   "content_height": 44400,
+   "presentation_interval_ms": {
+    "mean": 13.928,
+    "p50": 13.889,
+    "p95": 13.893,
+    "p99": 27.779,
+    "max": 27.783
+   },
+   "presentation_long_frames": 682,
+   "first_paint_minus_first_tick_ms": 22.36
+  }
+ }
+]

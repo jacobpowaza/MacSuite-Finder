@@ -1,0 +1,21 @@
+[package]
+name = "elevate"
+version.workspace = true
+edition.workspace = true
+description = "Authenticated (polkit/pkexec) file operations for MacSuite Finder: the request protocol, the app-side runner and the privileged helper binary"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "macsuite-finder-helper"
+path = "src/bin/macsuite-finder-helper.rs"
+
+[dependencies]
+serde.workspace = true
+serde_json = "1"
+rustix.workspace = true
+libc.workspace = true
+
+[dev-dependencies]
+tempfile = "3"

@@ -1,0 +1,170 @@
+[
+ {
+  "run": 0,
+  "env": {
+   "GSK_RENDERER": "vulkan"
+  },
+  "exit": 0,
+  "wall_s": 10.388,
+  "ru_maxrss_kb": 335560,
+  "cpu_user_s": 0.635,
+  "cpu_sys_s": 4.084,
+  "cpu_percent_total": 45.4,
+  "cpu_percent_sampled_median": 44.0,
+  "app": {
+   "framework": "gtk4",
+   "first_frame_ms_since_spawn": 264.9,
+   "first_frame_ms_since_main": 248.7,
+   "run_s": 10.018,
+   "frames": 714,
+   "avg_fps": 71.2,
+   "interval_ms": {
+    "mean": 14.05,
+    "p50": 13.894,
+    "p95": 21.275,
+    "p99": 25.307,
+    "max": 34.911
+   },
+   "long_frames_gt_10_42ms": 555,
+   "cpu_frame_ms": {
+    "mean": 6.027,
+    "p50": 5.983,
+    "p95": 10.798,
+    "p99": 13.024,
+    "max": 22.173
+   },
+   "steady_cpu_percent": 43.6,
+   "vm_hwm_kb": 321100,
+   "threads": 11,
+   "window_px": [
+    1200,
+    800
+   ],
+   "gsk_renderer": "GskVulkanRenderer",
+   "blur": true,
+   "item_binds": 2272,
+   "content_height": 44400,
+   "presentation_interval_ms": {
+    "mean": 13.987,
+    "p50": 13.889,
+    "p95": 20.835,
+    "p99": 27.78,
+    "max": 34.725
+   },
+   "presentation_long_frames": 548,
+   "first_paint_minus_first_tick_ms": 22.17
+  }
+ },
+ {
+  "run": 0,
+  "env": {
+   "GSK_RENDERER": "vulkan"
+  },
+  "exit": 0,
+  "wall_s": 10.36,
+  "ru_maxrss_kb": 336004,
+  "cpu_user_s": 0.7,
+  "cpu_sys_s": 3.94,
+  "cpu_percent_total": 44.8,
+  "cpu_percent_sampled_median": 40.0,
+  "app": {
+   "framework": "gtk4",
+   "first_frame_ms_since_spawn": 263.4,
+   "first_frame_ms_since_main": 247.2,
+   "run_s": 10.006,
+   "frames": 800,
+   "avg_fps": 79.9,
+   "interval_ms": {
+    "mean": 12.523,
+    "p50": 13.766,
+    "p95": 21.055,
+    "p99": 22.077,
+    "max": 31.336
+   },
+   "long_frames_gt_10_42ms": 536,
+   "cpu_frame_ms": {
+    "mean": 5.282,
+    "p50": 4.71,
+    "p95": 10.364,
+    "p99": 12.891,
+    "max": 21.851
+   },
+   "steady_cpu_percent": 43.0,
+   "vm_hwm_kb": 321680,
+   "threads": 11,
+   "window_px": [
+    1200,
+    800
+   ],
+   "gsk_renderer": "GskVulkanRenderer",
+   "blur": true,
+   "item_binds": 2239,
+   "content_height": 44400,
+   "presentation_interval_ms": {
+    "mean": 12.493,
+    "p50": 13.888,
+    "p95": 20.834,
+    "p99": 27.778,
+    "max": 34.725
+   },
+   "presentation_long_frames": 529,
+   "first_paint_minus_first_tick_ms": 21.85
+  }
+ },
+ {
+  "run": 0,
+  "env": {
+   "GSK_RENDERER": "vulkan"
+  },
+  "exit": 0,
+  "wall_s": 10.383,
+  "ru_maxrss_kb": 336072,
+  "cpu_user_s": 0.637,
+  "cpu_sys_s": 4.136,
+  "cpu_percent_total": 46.0,
+  "cpu_percent_sampled_median": 44.0,
+  "app": {
+   "framework": "gtk4",
+   "first_frame_ms_since_spawn": 267.8,
+   "first_frame_ms_since_main": 251.7,
+   "run_s": 10.011,
+   "frames": 779,
+   "avg_fps": 77.7,
+   "interval_ms": {
+    "mean": 12.868,
+    "p50": 13.806,
+    "p95": 21.058,
+    "p99": 22.901,
+    "max": 27.887
+   },
+   "long_frames_gt_10_42ms": 515,
+   "cpu_frame_ms": {
+    "mean": 5.591,
+    "p50": 5.731,
+    "p95": 10.453,
+    "p99": 12.37,
+    "max": 21.17
+   },
+   "steady_cpu_percent": 44.1,
+   "vm_hwm_kb": 320540,
+   "threads": 11,
+   "window_px": [
+    1200,
+    800
+   ],
+   "gsk_renderer": "GskVulkanRenderer",
+   "blur": true,
+   "item_binds": 2232,
+   "content_height": 44400,
+   "presentation_interval_ms": {
+    "mean": 12.823,
+    "p50": 13.889,
+    "p95": 20.835,
+    "p99": 20.84,
+    "max": 27.781
+   },
+   "presentation_long_frames": 505,
+   "first_paint_minus_first_tick_ms": 21.17
+  }
+ }
+]

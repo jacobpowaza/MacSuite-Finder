@@ -1,0 +1,15 @@
+#!/bin/bash
+# Run a command with a fresh private home and D-Bus session. Set FX to reuse a fixture.
+set -eu
+export PATH="$HOME/.cargo/bin:$PATH" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}"
+if [[ -z ${FX:-} ]]; then
+    FX=$(mktemp -d)
+    trap 'rm -rf -- "$FX"' EXIT
+fi
+export FX HOME="$FX/home" XDG_CONFIG_HOME="$FX/config" XDG_DATA_HOME="$FX/data" XDG_STATE_HOME="$FX/state" XDG_CACHE_HOME="$FX/cache" XDG_RUNTIME_DIR="$FX/runtime"
+mkdir -p "$HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$XDG_RUNTIME_DIR"
+chmod 700 "$XDG_RUNTIME_DIR"
+unset DISPLAY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE SESSION_MANAGER DBUS_SESSION_BUS_ADDRESS
+export GIO_USE_VFS=local
+export DBUS_SYSTEM_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/no-system-bus" PULSE_SERVER="unix:$XDG_RUNTIME_DIR/no-pulse"
+dbus-run-session -- "$@"

@@ -1,0 +1,104 @@
+[
+ {
+  "run": 0,
+  "env": {
+   "WGPU_BACKEND": "vulkan"
+  },
+  "exit": 0,
+  "wall_s": 10.331,
+  "ru_maxrss_kb": 312032,
+  "cpu_user_s": 1.012,
+  "cpu_sys_s": 0.422,
+  "cpu_percent_total": 13.9,
+  "cpu_percent_sampled_median": 12.0,
+  "app": {
+   "framework": "iced",
+   "first_frame_ms_since_spawn": 235.7,
+   "first_frame_ms_since_main": 234.5,
+   "run_s": 10.007,
+   "frames": 931,
+   "avg_fps": 92.9,
+   "interval_ms": {
+    "mean": 10.761,
+    "p50": 12.257,
+    "p95": 15.187,
+    "p99": 16.211,
+    "max": 21.655
+   },
+   "long_frames_gt_10_42ms": 508,
+   "steady_cpu_percent": 11.3,
+   "vm_hwm_kb": 312968,
+   "threads": 25,
+   "mode": "virtualized",
+   "view_calls": 931
+  }
+ },
+ {
+  "run": 0,
+  "env": {
+   "WGPU_BACKEND": "vulkan"
+  },
+  "exit": 0,
+  "wall_s": 10.306,
+  "ru_maxrss_kb": 311952,
+  "cpu_user_s": 1.152,
+  "cpu_sys_s": 0.426,
+  "cpu_percent_total": 15.3,
+  "cpu_percent_sampled_median": 14.0,
+  "app": {
+   "framework": "iced",
+   "first_frame_ms_since_spawn": 222.7,
+   "first_frame_ms_since_main": 221.6,
+   "run_s": 10.0,
+   "frames": 1251,
+   "avg_fps": 125.0,
+   "interval_ms": {
+    "mean": 8.0,
+    "p50": 7.049,
+    "p95": 14.141,
+    "p99": 14.911,
+    "max": 17.932
+   },
+   "long_frames_gt_10_42ms": 190,
+   "steady_cpu_percent": 12.9,
+   "vm_hwm_kb": 312724,
+   "threads": 25,
+   "mode": "virtualized",
+   "view_calls": 1251
+  }
+ },
+ {
+  "run": 0,
+  "env": {
+   "WGPU_BACKEND": "vulkan"
+  },
+  "exit": 0,
+  "wall_s": 10.334,
+  "ru_maxrss_kb": 311800,
+  "cpu_user_s": 1.039,
+  "cpu_sys_s": 0.422,
+  "cpu_percent_total": 14.1,
+  "cpu_percent_sampled_median": 12.0,
+  "app": {
+   "framework": "iced",
+   "first_frame_ms_since_spawn": 235.6,
+   "first_frame_ms_since_main": 234.4,
+   "run_s": 10.003,
+   "frames": 791,
+   "avg_fps": 79.0,
+   "interval_ms": {
+    "mean": 12.662,
+    "p50": 13.587,
+    "p95": 16.123,
+    "p99": 18.482,
+    "max": 23.511
+   },
+   "long_frames_gt_10_42ms": 639,
+   "steady_cpu_percent": 11.4,
+   "vm_hwm_kb": 312752,
+   "threads": 25,
+   "mode": "virtualized",
+   "view_calls": 791
+  }
+ }
+]

@@ -1,0 +1,104 @@
+[
+ {
+  "run": 0,
+  "env": {
+   "WGPU_BACKEND": "gl"
+  },
+  "exit": 0,
+  "wall_s": 10.1,
+  "ru_maxrss_kb": 284584,
+  "cpu_user_s": 1.267,
+  "cpu_sys_s": 0.229,
+  "cpu_percent_total": 14.8,
+  "cpu_percent_sampled_median": 14.0,
+  "app": {
+   "framework": "iced",
+   "first_frame_ms_since_spawn": 80.8,
+   "first_frame_ms_since_main": 79.6,
+   "run_s": 10.006,
+   "frames": 1307,
+   "avg_fps": 130.5,
+   "interval_ms": {
+    "mean": 7.662,
+    "p50": 7.029,
+    "p95": 13.649,
+    "p99": 15.327,
+    "max": 21.761
+   },
+   "long_frames_gt_10_42ms": 132,
+   "steady_cpu_percent": 14.1,
+   "vm_hwm_kb": 278624,
+   "threads": 23,
+   "mode": "virtualized",
+   "view_calls": 1307
+  }
+ },
+ {
+  "run": 0,
+  "env": {
+   "WGPU_BACKEND": "gl"
+  },
+  "exit": 0,
+  "wall_s": 10.098,
+  "ru_maxrss_kb": 284900,
+  "cpu_user_s": 1.284,
+  "cpu_sys_s": 0.192,
+  "cpu_percent_total": 14.6,
+  "cpu_percent_sampled_median": 14.0,
+  "app": {
+   "framework": "iced",
+   "first_frame_ms_since_spawn": 76.3,
+   "first_frame_ms_since_main": 75.0,
+   "run_s": 10.005,
+   "frames": 1271,
+   "avg_fps": 126.9,
+   "interval_ms": {
+    "mean": 7.878,
+    "p50": 7.029,
+    "p95": 13.862,
+    "p99": 15.234,
+    "max": 24.466
+   },
+   "long_frames_gt_10_42ms": 163,
+   "steady_cpu_percent": 14.0,
+   "vm_hwm_kb": 279040,
+   "threads": 24,
+   "mode": "virtualized",
+   "view_calls": 1271
+  }
+ },
+ {
+  "run": 0,
+  "env": {
+   "WGPU_BACKEND": "gl"
+  },
+  "exit": 0,
+  "wall_s": 10.091,
+  "ru_maxrss_kb": 284744,
+  "cpu_user_s": 1.267,
+  "cpu_sys_s": 0.202,
+  "cpu_percent_total": 14.6,
+  "cpu_percent_sampled_median": 14.0,
+  "app": {
+   "framework": "iced",
+   "first_frame_ms_since_spawn": 77.0,
+   "first_frame_ms_since_main": 75.7,
+   "run_s": 10.0,
+   "frames": 1273,
+   "avg_fps": 127.2,
+   "interval_ms": {
+    "mean": 7.862,
+    "p50": 7.022,
+    "p95": 14.085,
+    "p99": 15.694,
+    "max": 23.304
+   },
+   "long_frames_gt_10_42ms": 161,
+   "steady_cpu_percent": 13.8,
+   "vm_hwm_kb": 278596,
+   "threads": 24,
+   "mode": "virtualized",
+   "view_calls": 1273
+  }
+ }
+]

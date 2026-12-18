@@ -1,0 +1,116 @@
+[
+ {
+  "run": 0,
+  "env": {
+   "GSK_RENDERER": "ngl",
+   "BENCH_BLUR": "0"
+  },
+  "exit": 0,
+  "wall_s": 10.113,
+  "ru_maxrss_kb": 317268,
+  "cpu_user_s": 1.63,
+  "cpu_sys_s": 0.158,
+  "cpu_percent_total": 17.7,
+  "cpu_percent_sampled_median": 18.0,
+  "app": {
+   "framework": "gtk4",
+   "first_frame_ms_since_spawn": 93.6,
+   "first_frame_ms_since_main": 77.5,
+   "run_s": 10.009,
+   "frames": 1297,
+   "avg_fps": 129.5,
+   "interval_ms": {
+    "mean": 7.723,
+    "p50": 6.997,
+    "p95": 13.817,
+    "p99": 14.964,
+    "max": 42.1
+   },
+   "long_frames_gt_10_42ms": 136,
+   "cpu_frame_ms": {
+    "mean": 1.132,
+    "p50": 1.002,
+    "p95": 2.032,
+    "p99": 2.88,
+    "max": 36.563
+   },
+   "steady_cpu_percent": 16.7,
+   "vm_hwm_kb": 303608,
+   "threads": 12,
+   "window_px": [
+    1200,
+    800
+   ],
+   "gsk_renderer": "GskGLRenderer",
+   "blur": false,
+   "item_binds": 2321,
+   "content_height": 44400,
+   "presentation_interval_ms": {
+    "mean": 7.68,
+    "p50": 6.945,
+    "p95": 13.889,
+    "p99": 13.892,
+    "max": 27.783
+   },
+   "presentation_long_frames": 124,
+   "first_paint_minus_first_tick_ms": 36.56
+  }
+ },
+ {
+  "run": 1,
+  "env": {
+   "GSK_RENDERER": "ngl",
+   "BENCH_BLUR": "0"
+  },
+  "exit": 0,
+  "wall_s": 10.117,
+  "ru_maxrss_kb": 317128,
+  "cpu_user_s": 1.856,
+  "cpu_sys_s": 0.159,
+  "cpu_percent_total": 19.9,
+  "cpu_percent_sampled_median": 20.0,
+  "app": {
+   "framework": "gtk4",
+   "first_frame_ms_since_spawn": 99.4,
+   "first_frame_ms_since_main": 80.1,
+   "run_s": 10.006,
+   "frames": 1310,
+   "avg_fps": 130.8,
+   "interval_ms": {
+    "mean": 7.644,
+    "p50": 6.985,
+    "p95": 13.567,
+    "p99": 14.511,
+    "max": 39.648
+   },
+   "long_frames_gt_10_42ms": 126,
+   "cpu_frame_ms": {
+    "mean": 1.288,
+    "p50": 1.129,
+    "p95": 2.388,
+    "p99": 3.894,
+    "max": 34.071
+   },
+   "steady_cpu_percent": 19.1,
+   "vm_hwm_kb": 303408,
+   "threads": 12,
+   "window_px": [
+    1200,
+    800
+   ],
+   "gsk_renderer": "GskGLRenderer",
+   "blur": false,
+   "item_binds": 2307,
+   "content_height": 44400,
+   "presentation_interval_ms": {
+    "mean": 7.614,
+    "p50": 6.945,
+    "p95": 13.889,
+    "p99": 13.892,
+    "max": 20.837
+   },
+   "presentation_long_frames": 119,
+   "first_paint_minus_first_tick_ms": 34.07
+  }
+ }
+]

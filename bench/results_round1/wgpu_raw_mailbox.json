@@ -1,0 +1,122 @@
+[
+ {
+  "run": 0,
+  "env": {
+   "BENCH_PRESENT": "mailbox"
+  },
+  "exit": 0,
+  "wall_s": 10.369,
+  "ru_maxrss_kb": 303632,
+  "cpu_user_s": 0.653,
+  "cpu_sys_s": 0.468,
+  "cpu_percent_total": 10.8,
+  "cpu_percent_sampled_median": 8.0,
+  "app": {
+   "framework": "wgpu_raw",
+   "first_frame_ms_since_spawn": 219.7,
+   "first_frame_ms_since_main": 218.9,
+   "run_s": 10.011,
+   "frames": 734,
+   "avg_fps": 73.2,
+   "interval_ms": {
+    "mean": 13.658,
+    "p50": 13.865,
+    "p95": 15.412,
+    "p99": 17.373,
+    "max": 22.474
+   },
+   "long_frames_gt_10_42ms": 701,
+   "cpu_frame_ms": {
+    "mean": 0.916,
+    "p50": 0.876,
+    "p95": 1.67,
+    "p99": 2.27,
+    "max": 5.858
+   },
+   "steady_cpu_percent": 7.8,
+   "vm_hwm_kb": 290072,
+   "threads": 6,
+   "window_px": [
+    1200,
+    800
+   ],
+   "scale_factor": 1,
+   "acquire_wait_ms": {
+    "mean": 0.039,
+    "p50": 0.036,
+    "p95": 0.067,
+    "p99": 0.107,
+    "max": 0.144
+   },
+   "present_call_ms": {
+    "mean": 0.12,
+    "p50": 0.113,
+    "p95": 0.177,
+    "p99": 0.298,
+    "max": 1.384
+   },
+   "present_mode": "Mailbox",
+   "tiles_shaped": 490
+  }
+ },
+ {
+  "run": 1,
+  "env": {
+   "BENCH_PRESENT": "mailbox"
+  },
+  "exit": 0,
+  "wall_s": 10.378,
+  "ru_maxrss_kb": 303396,
+  "cpu_user_s": 0.702,
+  "cpu_sys_s": 0.465,
+  "cpu_percent_total": 11.3,
+  "cpu_percent_sampled_median": 8.0,
+  "app": {
+   "framework": "wgpu_raw",
+   "first_frame_ms_since_spawn": 234.5,
+   "first_frame_ms_since_main": 232.5,
+   "run_s": 10.009,
+   "frames": 737,
+   "avg_fps": 73.5,
+   "interval_ms": {
+    "mean": 13.599,
+    "p50": 13.753,
+    "p95": 15.807,
+    "p99": 21.206,
+    "max": 23.35
+   },
+   "long_frames_gt_10_42ms": 693,
+   "cpu_frame_ms": {
+    "mean": 0.966,
+    "p50": 0.892,
+    "p95": 1.825,
+    "p99": 2.526,
+    "max": 5.996
+   },
+   "steady_cpu_percent": 8.3,
+   "vm_hwm_kb": 289896,
+   "threads": 6,
+   "window_px": [
+    1200,
+    800
+   ],
+   "scale_factor": 1,
+   "acquire_wait_ms": {
+    "mean": 0.044,
+    "p50": 0.04,
+    "p95": 0.106,
+    "p99": 0.109,
+    "max": 0.152
+   },
+   "present_call_ms": {
+    "mean": 0.124,
+    "p50": 0.115,
+    "p95": 0.188,
+    "p99": 0.292,
+    "max": 1.662
+   },
+   "present_mode": "Mailbox",
+   "tiles_shaped": 490
+  }
+ }
+]
