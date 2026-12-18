@@ -19,6 +19,7 @@ mod icons;
 mod jobs;
 mod keymap;
 mod launch;
+mod menubar;
 mod menuhost;
 mod model;
 mod motion;

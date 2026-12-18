@@ -2,6 +2,7 @@
 name = "ext"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 description = "Quick Actions for MacSuite Finder: discovery (own extensions, Nautilus scripts, Thunar custom actions, Dolphin service menus), conditions and execution"
 
 [dependencies]

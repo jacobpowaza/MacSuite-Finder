@@ -11,5 +11,8 @@ First release.
 - Dragged files follow the pointer with a picture of the items.
 - Context menus close when you click outside them or focus leaves them.
 - `macsuite-finder trash:///` opens the Trash, so launchers can open it in this app.
+- Sidebar sections (Favorites, Locations, Tags) collapse and expand with an animation.
+- A File / Edit / View / Go / Window / Help bar slides down when the pointer touches the top edge of a window, with Settings under Finder. Setting: General ▸ menu bar. Off by default when MacShell is running, which shows the same commands in its own top bar.
+- Licensed under the MIT licence.
 - Own title bar; no compositor title bar is needed.
 - Optional integrations: default file manager, Open/Save portal, Hyprland window rules.

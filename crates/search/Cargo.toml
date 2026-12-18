@@ -2,6 +2,7 @@
 name = "search"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 description = "Search engine for MacSuite Finder: file-name index, query language, full-text search, saved searches"
 
 [dependencies]

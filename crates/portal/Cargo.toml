@@ -2,6 +2,7 @@
 name = "portal"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 description = "D-Bus plumbing for MacSuite Finder: XDG Desktop Portal FileChooser backend, org.freedesktop.FileManager1 and single-instance support"
 
 [dependencies]

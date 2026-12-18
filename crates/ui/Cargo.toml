@@ -2,6 +2,7 @@
 name = "ui"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 description = "Immediate-mode UI toolkit with spring animations and macOS (Tahoe) styling, on top of gfx + platform"
 
 [dependencies]

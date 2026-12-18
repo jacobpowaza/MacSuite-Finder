@@ -2,6 +2,7 @@
 name = "sound"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 description = "Procedurally synthesized interface sound effects and a low-latency PulseAudio/PipeWire player for MacSuite Finder"
 
 [dependencies]

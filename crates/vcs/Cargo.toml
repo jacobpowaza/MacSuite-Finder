@@ -2,6 +2,7 @@
 name = "vcs"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 description = "Version-control status for MacSuite Finder: Git repository discovery and per-folder status via the git CLI"
 
 [dependencies]

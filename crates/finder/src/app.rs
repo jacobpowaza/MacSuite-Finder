@@ -2013,8 +2013,9 @@ impl App for FinderApp {
                 if self.kb_focus == Some(*win) {
                     self.kb_focus = None;
                 }
-                // A menu that had focus lost it: close unless focus lands on another of our surfaces.
-                if self.menus.contains_key(win) {
+                // Any of our surfaces lost focus while a menu is open (the menu itself, or the window
+                // that owns it when the popup grab failed): close unless focus lands on another of ours.
+                if !self.menus.is_empty() {
                     p.set_timer(MENU_FOCUS_TIMER, std::time::Duration::from_millis(200));
                 }
             }

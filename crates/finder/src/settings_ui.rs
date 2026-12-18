@@ -196,6 +196,7 @@ impl SettingsWin {
             ("reopen", "Reopen windows when launching", &mut s.general.reopen_windows),
             ("archives", "Open archives as folders", &mut s.general.open_archives),
             ("follow", "Follow Folder in the terminal", &mut s.general.follow_folder),
+            ("menubar", "Show menu bar when pointing at the top edge", &mut s.general.window_menu_bar),
         ] {
             y += 26.0;
             row_checkbox(ui, id.with(name), x, y, label, value, &mut out.changed);

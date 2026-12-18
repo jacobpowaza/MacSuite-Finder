@@ -397,13 +397,12 @@ impl Sidebar {
         let top = if self.hide_traffic_space { 14.0 } else { 52.0 } + self.top;
         let viewport = rect(panel.x, top, panel.w, panel.bottom() - top);
         let mut content_h = 0.0;
-        for s in self.sections.iter().filter(|s| !s.items.is_empty()) {
+        for (si, s) in self.sections.iter().enumerate().filter(|(_, s)| !s.items.is_empty()) {
             if s.title.is_some() {
                 content_h += m::SIDEBAR_ROW;
             }
-            if !s.collapsed {
-                content_h += s.items.len() as f32 * m::SIDEBAR_ROW;
-            }
+            let open = ui.anim_bool(Id::new(("sb-open", si)), !s.collapsed, Spring::new(0.32, 1.0));
+            content_h += s.items.len() as f32 * m::SIDEBAR_ROW * open;
         }
         content_h += 8.0;
         let sid = Id::new("sidebar-scroll");
@@ -446,11 +445,19 @@ impl Sidebar {
                 }
                 y += m::SIDEBAR_ROW;
             }
-            if s.collapsed {
+            let open = ui.anim_bool(Id::new(("sb-open", si)), !s.collapsed, Spring::new(0.32, 1.0));
+            if open < 0.004 {
                 continue;
             }
             let first_y = y;
             let count = s.items.len();
+            let animating = open < 0.996;
+            if animating {
+                // Rows reveal (and fade) inside the space the section currently occupies.
+                let h = count as f32 * m::SIDEBAR_ROW * open;
+                ui.push_clip(rect(panel.x, first_y, panel.w, h).intersect(&rect(panel.x, top - 6.0, panel.w, panel.bottom() - top + 2.0)), 0.0);
+                ui.push_opacity(open.clamp(0.0, 1.0));
+            }
             for (ii, it) in s.items.iter().enumerate() {
                 let row = rect(panel.x, y, panel.w, m::SIDEBAR_ROW);
                 y += m::SIDEBAR_ROW;
@@ -540,6 +547,11 @@ impl Sidebar {
                 if r.secondary {
                     action = Some(SidebarAction::Context(it.place.clone(), ui.input.pointer));
                 }
+            }
+            if animating {
+                ui.pop_opacity();
+                ui.pop_clip();
+                y = first_y + count as f32 * m::SIDEBAR_ROW * open;
             }
         }
         if let Some(ly) = insert_line {

@@ -115,6 +115,9 @@ pub struct General {
     pub reopen_windows: bool,
     /// Keep the terminal and focused file pane in the same folder.
     pub follow_folder: bool,
+    /// Slide a File/Edit/View/Go/Window/Help bar down when the pointer touches the top edge of a
+    /// window. On by default unless a shell with its own app menu (MacShell) is running.
+    pub window_menu_bar: bool,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -216,6 +219,7 @@ impl Default for General {
             vim: false,
             reopen_windows: true,
             follow_folder: true,
+            window_menu_bar: !crate::menubar::global_menu_running(),
         }
     }
 }

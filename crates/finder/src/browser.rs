@@ -210,6 +210,9 @@ pub struct BrowserWindow {
     pub panel: Option<crate::panel::Panel>,
     /// Vertical offset of the toolbar/sidebar (save panels have the name field above them).
     top_off: f32,
+    /// The in-window menu bar is showing (it stays while one of its menus is open).
+    bar_shown: bool,
+    bar_hold: bool,
     /// The clipboard holds files (set by the app from clipboard offers).
     pub paste_count: usize,
     /// Sidebar item a context menu was opened for.
@@ -308,6 +311,8 @@ impl BrowserWindow {
             alert: None,
             panel: None,
             top_off: 0.0,
+            bar_shown: false,
+            bar_hold: false,
             paste_count: 0,
             sidebar_ctx: None,
             palette: None,
@@ -1311,6 +1316,7 @@ impl BrowserWindow {
         if self.panel.is_none() {
             chrome::traffic_lights(ui, focused, fullscreen);
         }
+        self.window_menu_bar(ui, w);
 
         ui.pop_clip();
 
@@ -2321,6 +2327,60 @@ impl BrowserWindow {
         }
     }
 
+
+    /// The menu bar that slides down from the top edge (see `menubar`).
+    fn window_menu_bar(&mut self, ui: &mut Ui, w: f32) {
+        if !self.general.window_menu_bar || self.panel.is_some() {
+            self.bar_shown = false;
+            self.bar_hold = false;
+            return;
+        }
+        let ptr = ui.input.pointer;
+        let inside = ui.input.pointer_inside;
+        if inside && ptr.y > crate::menubar::H + 8.0 {
+            self.bar_hold = false;
+        }
+        let touching = inside && ptr.y <= 3.0;
+        let over = inside && ptr.y <= crate::menubar::H;
+        let want = touching || self.bar_hold || (self.bar_shown && over);
+        self.bar_shown = want;
+        let a = ui.anim_bool(Id::new("menubar"), want, Spring::new(0.22, 1.0));
+        if a < 0.01 {
+            return;
+        }
+        let t = ui.theme.clone();
+        let h = crate::menubar::H;
+        let bar = rect(0.0, -(1.0 - a) * h, w, h);
+        let g = t.glass_sidebar();
+        ui.shadow(bar, 0.0, pt(0.0, 1.0), 6.0, 0.0, Color::rgba(0.0, 0.0, 0.0, 0.18 * a));
+        ui.glass(bar, 0.0, &g);
+        let base = if ui.is_dark() { Color::rgba(0.17, 0.17, 0.18, 0.9) } else { Color::rgba(0.96, 0.96, 0.97, 0.9) };
+        ui.fill(bar, 0.0, base);
+        ui.block(bar);
+        ui.fill(rect(0.0, bar.bottom() - 1.0, w, 1.0), 0.0, t.separator);
+        ui.interact(Id::new("menubar-bg"), bar, ui::Sense::CLICK);
+        let mut x = 12.0;
+        let mut open: Option<(usize, Rect)> = None;
+        for (i, (title, _)) in crate::menubar::menus(self.pane.view).iter().enumerate() {
+            let font = if i == 0 { FontSpec::bold(13.0) } else { FontSpec::regular(13.0) };
+            let l = ui.layout(title, font, gfx::TextOpts::unbounded());
+            let r = rect(x - 8.0, bar.y + 3.0, l.width + 16.0, h - 6.0);
+            let resp = ui.interact(Id::new(("menubar", i)), r, ui::Sense::CLICK);
+            if resp.hovered {
+                ui.fill(r, 5.0, t.label.mul_alpha(0.1));
+            }
+            ui.text(&l, pt(x, bar.y + (h - l.height) * 0.5), t.label);
+            if resp.clicked {
+                open = Some((i, r));
+            }
+            x += l.width + 18.0;
+        }
+        if let Some((i, r)) = open {
+            let items = crate::menubar::menus(self.pane.view).swap_remove(i).1;
+            self.bar_hold = true;
+            self.menu_request = Some(MenuRequest { items, anchor: r, gravity: platform::Gravity::Below, min_width: 0.0 });
+        }
+    }
 
     fn toolbar(&mut self, ui: &mut Ui, area: Rect) {
         let y = m::TOOLBAR_CONTROL_TOP + self.top_off;
