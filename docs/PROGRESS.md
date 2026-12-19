@@ -244,3 +244,21 @@ with private Xvfb displays and app-window-only captures.
 Final checks (2026-12-18): `tools/dev/isolated cargo test --workspace --locked --offline`:
 441 passed, 0 failed, 1 ignored. `cargo build -p finder` has no warnings. Clippy reports only
 style warnings that predate this pass, such as `large_enum_variant` on `app::Msg`.
+
+## Optional standalone AirDrop integration
+
+AirDrop is developed alongside Finder as its own Linux application and Rust session service. Finder discovers the installed CLI, provides the virtual AirDrop destination, routes multi-selection and recipient-specific drop requests to the shared picker, and opens discoverability settings through the standalone app. The Share submenu and toolbar menu include a noninteractive filename/count preview with available actions. Device names are unverified. The context menu and standalone application work independently of Finder's installation through the supported desktop adapters.
+
+Isolated workspace builds and scripted private Xvfb checks covered the four folder layouts, search and split selection, sidebar navigation, shortcut handling, recipient drops, and exact CLI path handoff. The revised toolbar popover also handed off the exact fixture filename. See the sibling AirDrop project's verification and protocol documentation for networking and hardware results. Contacts Only, AirDrop codes, native Apple device transfers and broader desktop/compositor verification remain outstanding.
+
+## First public release verification · 2026-12-19
+
+Release version: 0.1.1 (the existing 0.1.0 tag is retained as local development history).
+
+- Initial locked, offline isolated workspace run on Arch Linux: 535 passed, 0 failed, 1 ignored; Finder built and reported 0.1.1.
+- Private Xvfb, software Vulkan, isolated XDG directories and D-Bus: checked light and dark appearance, icon/list/column/gallery views, name search, Quick Look and New Folder. The folder was present on disk and only the requested synthetic search result was displayed. A generic binary file remained idle at 1 CPU tick over 5 seconds after startup.
+- The existing synthetic search benchmark (100,000 in-memory records, 10,000 real temporary records, 16 MB text, 10 iterations) measured a 42.3 ms normal-priority crawl, a 0.87 ms p95 indexed filename query, and a 0.40 ms p50 rare indexed content query. These are local fixture measurements.
+- History and candidate files passed Gitleaks. Cargo Audit found no vulnerability advisories and one unmaintained dependency (`ttf-parser`). Cargo Deny passed. Review of screenshots, GIF samples and prior media found synthetic fixture content. The experimental privileged helper and policy are excluded from official packages pending deeper review; source policy authorization now requires fresh admin authentication per request.
+- Independent native Wayland smoke test: Weston 15.0.1, headless Pixman kiosk, private runtime directory and D-Bus; no X11 display. Finder created the fixture `Wayland Smoke` folder and exited successfully. Wayland tracing recorded an xdg-toplevel and surface/frame callbacks. This exercises a non-Hyprland compositor; the full GNOME/KDE/other compositor matrix remains unverified.
+- Final isolated workspace run after the updater recovery and layout fixes: 537 passed, 0 failed, 1 ignored (42 test groups). Dependency-lock validation and production build checks also passed.
+- Update engine: 88 backend tests passed, including signed download, rejection of bad signatures/digests, resumed and cancelled downloads, package-specific instructions, interruption recovery, and rollback retry. Strict updater Clippy and API documentation checks passed. Native update UI was exercised with a signed simulated release and a real AppImage: download, install, restart, restore the previous image byte-for-byte, restart again, and verify three preseeded settings survived. The simulated successor used the same app binary with a test marker, advertised as a newer version. A live update between two independent public stable releases remains to be exercised when the second one exists.

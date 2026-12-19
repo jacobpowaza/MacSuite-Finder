@@ -7,14 +7,15 @@
 pkgname=macsuite-finder
 replaces=('macsuite-files')
 conflicts=('macsuite-files')
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc="A file manager with icon, list, column and gallery views, tabs, tags and Quick Look"
 arch=('x86_64' 'aarch64')
-url="https://example.invalid/macsuite"   # TODO: project homepage
+url="https://github.com/jacobpowaza/MacSuite-Finder"
 license=('MIT')
-depends=('glibc' 'libgcc' 'libxkbcommon' 'libxkbcommon-x11' 'libxcb' 'xz' 'hicolor-icon-theme' 'bash')
+depends=('glibc' 'libgcc' 'libxkbcommon' 'libxkbcommon-x11' 'libxcb' 'xz' 'hicolor-icon-theme' 'bash' 'ca-certificates')
 makedepends=('cargo' 'librsvg')
+checkdepends=('dbus' 'git')
 optdepends=(
   'vulkan-icd-loader: Vulkan rendering (with a Vulkan driver)'
   'libglvnd: OpenGL ES rendering fallback'
@@ -24,7 +25,6 @@ optdepends=(
   'gvfs-mtp: Android phones and other MTP devices in the sidebar'
   'gvfs-gphoto2: cameras (PTP) in the sidebar'
   'git: Git status badges and the branch segment in the status bar'
-  'polkit: Authenticate, to change files owned by another user'
   'gnome-keyring: remembering server passwords (any Secret Service provider, such as kwallet, works)'
   'xdg-desktop-portal: use the Open/Save panels in other apps'
   'xdg-utils: Share by email and opening files with xdg-open'
@@ -43,25 +43,19 @@ build() {
   cd "$_root"
   export CARGO_HOME="${CARGO_HOME:-$srcdir/cargo-home}"
   export CARGO_TARGET_DIR="$srcdir/target"
-  cargo build --frozen --release -p finder -p elevate
+  MACSUITE_FINDER_HELPER_PATH=/nonexistent/macsuite-finder-helper cargo build --frozen --release -p finder
 }
 
 check() {
   cd "$_root"
   export CARGO_HOME="${CARGO_HOME:-$srcdir/cargo-home}"
   export CARGO_TARGET_DIR="$srcdir/target"
-  cargo test --frozen --release -p finder -p fsx -p desktop -p elevate -p ext -p term -p vcs
+  MACSUITE_FINDER_HELPER_PATH=/nonexistent/macsuite-finder-helper tools/dev/isolated cargo test --frozen --release --workspace
 }
 
 package() {
   cd "$_root"
   install -Dm755 "$srcdir/target/release/macsuite-finder" "$pkgdir/usr/bin/macsuite-finder"
-
-  # Polkit helper for "Authenticate": root-owned, never setuid/setgid. Every parent directory is
-  # root-owned and not group/other writable (the app checks this before using it). The path is
-  # fixed at build time and must match the policy's exec.path.
-  install -Dm755 "$srcdir/target/release/macsuite-finder-helper" "$pkgdir/usr/lib/macsuite-finder/macsuite-finder-helper"
-  install -Dm644 crates/elevate/dist/dev.macsuite.Finder.policy "$pkgdir/usr/share/polkit-1/actions/dev.macsuite.Finder.policy"
 
   # Desktop entry, AppStream metadata and the application icon (original artwork).
   install -Dm644 dist/linux/dev.macsuite.Finder.desktop "$pkgdir/usr/share/applications/dev.macsuite.Finder.desktop"
@@ -80,6 +74,7 @@ package() {
   install -Dm644 "$d/macsuite.portal" "$pkgdir/usr/share/xdg-desktop-portal/portals/macsuite.portal"
   install -Dm755 "$d/macsuite-portal-integration" "$pkgdir/usr/bin/macsuite-portal-integration"
   install -Dm644 "$d/portal-setup.md" "$pkgdir/usr/share/doc/$pkgname/portal-setup.md"
+  install -Dm644 "$d/portals.conf.example" "$pkgdir/usr/share/doc/$pkgname/portals.conf.example"
   install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

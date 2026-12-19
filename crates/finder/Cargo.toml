@@ -34,3 +34,9 @@ term = { path = "../term" }
 ext = { path = "../ext" }
 elevate = { path = "../elevate" }
 url.workspace = true
+update = { path = "../update" }
+
+[features]
+# Test builds of the Software Update flow: the update endpoint and keys come from
+# MACSUITE_UPDATE_MOCK_* variables and a local mock server. Never enabled by a normal build.
+update-mock = ["update/mock"]

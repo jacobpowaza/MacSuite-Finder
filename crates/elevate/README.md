@@ -1,7 +1,8 @@
 # elevate
 
-Backend for a single authenticated file operation. The app and packages do not enable this
-helper. It needs an independent security review and an opt-in polkit integration before deployment.
+Backend for a single authenticated file operation. Official release packages omit the helper and
+policy. Deploying the helper from source requires an opt-in polkit integration and a full security
+review of its privileged filesystem operations, including concurrent mutation races.
 Never install the helper setuid or setgid. No policy is installed or activated by the tests.
 
 ## Application API
@@ -40,13 +41,13 @@ real authentication agents, multi-user races and physical mount boundaries remai
 ## Distribution files (`dist/`)
 
 `dist/dev.macsuite.Finder.policy` defines the polkit action `dev.macsuite.Finder.modify-system-files`
-(`auth_admin_keep` for active local sessions, `auth_admin` otherwise) with
+(`auth_admin` for all session types, requiring fresh administrator authorization for each request) with
 `org.freedesktop.policykit.exec.path` = `/usr/lib/macsuite-finder/macsuite-finder-helper` and the
 message “Finder wants to make changes to files owned by another user.” It validates
 against polkit's DTD (`tests/policy.rs` runs `xmllint --dtdvalid` when available and checks that
 the action id and path match `POLKIT_ACTION` / `DEFAULT_HELPER_PATH`). Nothing installs it.
 
-When packaging enables the feature, install exactly:
+For a reviewed, explicitly opt-in deployment from source, the intended installation is:
 
 | file | path | owner / mode |
 |------|------|--------------|

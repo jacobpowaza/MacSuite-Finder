@@ -55,6 +55,8 @@ pub enum Cmd {
     MoveToOtherPane,
     /// Settings window (⌘,).
     ShowSettings,
+    /// Finder ▸ Check for Updates…
+    CheckForUpdates,
     /// Run a Quick Action by its `ext` id (Settings ▸ Actions, extensions, other file managers).
     QuickAction(String),
     /// Get Info ▸ Sharing & Permissions (padlock open): new owner / group (uid / gid).

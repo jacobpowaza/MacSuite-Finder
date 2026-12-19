@@ -23,6 +23,26 @@ pub struct Settings {
     /// Enable switches of the Quick Actions found elsewhere (Settings ▸ Actions ▸ Extensions and
     /// From Other File Managers).
     pub quick_actions: QuickActionPrefs,
+    /// Settings ▸ General ▸ Software Update.
+    pub updates: UpdatePrefs,
+}
+
+/// Software Update switches. Everything else the updater remembers (when it last checked, the
+/// skipped version) lives in its own state file, not here.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct UpdatePrefs {
+    /// Check for updates automatically, at most once a day, a little after startup. Nothing is
+    /// contacted during the first 24 hours after the first run.
+    pub auto_check: bool,
+    /// Also offer pre-releases (release candidates, betas).
+    pub include_prereleases: bool,
+}
+
+impl Default for UpdatePrefs {
+    fn default() -> Self {
+        UpdatePrefs { auto_check: true, include_prereleases: false }
+    }
 }
 
 /// Settings ▸ Actions switches for actions that aren't the user's own. Keys are `ext` action ids
@@ -527,6 +547,27 @@ mod tests {
         let partial: Settings = toml::from_str("[view]\nshow_path_bar = true\n").unwrap();
         assert!(partial.view.show_path_bar);
         assert!(partial.general.open_folders_in_tabs);
+    }
+
+    #[test]
+    fn settings_files_from_before_software_update_still_load() {
+        // A settings.toml written by 0.1.0 (no [updates] table, other tables partly filled).
+        let old = "[general]\nvim = true\nmenu_bar = \"off\"\nnew_window_target = \"desktop\"\n\n[view]\nshow_path_bar = true\n\n[sidebar]\nrecents = false\n\n[integration]\nsingle_instance = false\n\n[[actions]]\nname = \"Mine\"\ncommand = \"true\"\n";
+        let s: Settings = toml::from_str(old).unwrap();
+        assert!(s.general.vim && s.general.menu_bar == "off" && s.general.new_window_target == "desktop");
+        assert!(s.view.show_path_bar && !s.sidebar.recents && !s.integration.single_instance);
+        assert_eq!(s.actions.len(), 1);
+        // The new table takes its defaults: automatic checks on (and shown in Settings), no pre-releases.
+        assert_eq!(s.updates, UpdatePrefs { auto_check: true, include_prereleases: false });
+        // Saving and loading again keeps everything, including the new table.
+        let again: Settings = toml::from_str(&toml::to_string_pretty(&s).unwrap()).unwrap();
+        assert_eq!(again, s);
+        // A partly filled [updates] table works too.
+        let s: Settings = toml::from_str("[updates]\nauto_check = false\n").unwrap();
+        assert!(!s.updates.auto_check && !s.updates.include_prereleases);
+        // Unknown keys written by a newer version are ignored.
+        let s: Settings = toml::from_str("[updates]\nfuture_flag = 1\n[general]\nfuture = \"x\"\n").unwrap();
+        assert!(s.updates.auto_check);
     }
 
     #[test]

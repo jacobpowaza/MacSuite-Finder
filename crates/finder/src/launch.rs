@@ -150,3 +150,20 @@ pub fn share_by_email(paths: &[std::path::PathBuf]) -> Result<(), String> {
         Err(e) => Err(format!("The mail application couldn’t be started: {e}")),
     }
 }
+
+/// Open a web address (a release page) with the user's browser via xdg-open. Only `https://`
+/// addresses are passed on.
+pub fn open_url(url: &str) {
+    if !url.starts_with("https://") {
+        log::warn!("not opening non-https address");
+        return;
+    }
+    match Command::new("xdg-open").arg(url).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn() {
+        Ok(mut child) => {
+            std::thread::spawn(move || {
+                let _ = child.wait();
+            });
+        }
+        Err(e) => log::error!("cannot open {url}: {e}"),
+    }
+}

@@ -1,8 +1,16 @@
 # Changelog
 
+## 0.1.1
+
+First public release.
+
+- Native Software Update window with automatic and manual GitHub Releases checks, release notes, signed downloads and progress, recovery and rollback for writable AppImages and user tarball installations.
+- Automated release packaging and publication on version tags, including signed checksums.
+- Experimental privileged helper excluded from public downloads.
+
 ## 0.1.0
 
-First release.
+Initial development version.
 
 - Icon, list, column and gallery views; tabs; split view; Quick Look; search; tags; Trash.
 - Undoable file-operation queue.
@@ -14,6 +22,8 @@ First release.
 - Sidebar sections (Favorites, Locations, Tags) collapse and expand with an animation.
 - A File / Edit / View / Go / Window / Help bar floats above each window when the desktop has no application menu of its own (Settings is under Finder). Settings ▸ General ▸ Menu bar above windows: Automatic (off when MacShell is running), Always or Never.
 - Licensed under the MIT licence.
+- `--version` option; a panic inside a file-operation job now ends that job as failed instead of leaving it running.
+- Release packaging: tarball with `install.sh`/`uninstall.sh`, .deb, .rpm spec, AppImage, SHA-256 checksums and GitHub Actions workflows.
 - Traffic-light glyphs stay on while the pointer is over any of the three buttons, and Minimize works on Hyprland.
 - Own title bar; no compositor title bar is needed.
 - Optional integrations: default file manager, Open/Save portal, Hyprland window rules.

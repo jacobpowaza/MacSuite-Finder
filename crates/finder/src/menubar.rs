@@ -32,7 +32,7 @@ pub fn menus(view: ViewMode) -> Vec<(&'static str, Vec<MenuItem<Cmd>>)> {
     let sep = || MenuItem::Separator;
     let v = |t: &str, m: ViewMode| a(t, Cmd::SetView(m)).checked(view == m);
     vec![
-        ("Finder", vec![a("Settings…", Cmd::ShowSettings), sep(), a("Empty Trash…", Cmd::EmptyTrash), sep(), a("Quit Finder", Cmd::Quit)]),
+        ("Finder", vec![a("Settings…", Cmd::ShowSettings), a("Check for Updates…", Cmd::CheckForUpdates), sep(), a("Empty Trash…", Cmd::EmptyTrash), sep(), a("Quit Finder", Cmd::Quit)]),
         ("File", vec![
             a("New Window", Cmd::NewWindow),
             a("New Tab", Cmd::NewTab),

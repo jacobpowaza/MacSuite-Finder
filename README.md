@@ -1,171 +1,187 @@
-# Finder
+<div align="center">
 
-A file manager for Linux desktops. It offers icon, list, column and gallery views, tabs, tags,
-Quick Look, fast search, an undoable file-operation queue and the Trash. It runs on Wayland and
-X11 and needs no particular desktop or window manager.
+<img src="docs/media/logo.svg" width="128" alt="Finder logo">
 
-Binary: `macsuite-finder`. App id: `dev.macsuite.Finder`.
+# MacSuite Finder
 
-## Screenshots
+<sub>A native file manager for Linux, Wayland and X11.</sub>
+
+[![Release](https://img.shields.io/github/v/release/jacobpowaza/MacSuite-Finder?style=flat-square&label=release)](https://github.com/jacobpowaza/MacSuite-Finder/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/jacobpowaza/MacSuite-Finder/ci.yml?style=flat-square&label=build)](https://github.com/jacobpowaza/MacSuite-Finder/actions/workflows/ci.yml)
+[![Rust](https://img.shields.io/badge/rust-2024%20edition-orange?style=flat-square&logo=rust)](https://www.rust-lang.org)
+[![Platforms](https://img.shields.io/badge/platform-Linux%20%C2%B7%20Wayland%20%C2%B7%20X11-lightgrey?style=flat-square)](#supported-platforms)
+[![Downloads](https://img.shields.io/github/downloads/jacobpowaza/MacSuite-Finder/total?style=flat-square)](https://github.com/jacobpowaza/MacSuite-Finder/releases)
+
+**[Download](https://github.com/jacobpowaza/MacSuite-Finder/releases/latest)** ·
+**[Install](#download-and-installation)** ·
+**[Build from source](#building-from-source)** ·
+**[Changelog](CHANGELOG.md)**
+
+<br>
+
+<img src="docs/media/hero.png" width="900" alt="Finder in gallery view with the inspector open">
+
+</div>
+
+## Introduction
+
+Finder is a fast, native file manager for Linux with a calm, Apple-inspired interface. It has
+icon, list, column and gallery views, tabs and split view, colour tags, Quick Look, fast search,
+an undoable file-operation queue and a real Trash. It draws its own title bar, runs on Wayland
+and X11, and needs no particular desktop or window manager. It is written in Rust.
+
+It is designed to be a daily-use file manager first. [MacShell](https://github.com/jacobpowaza/MacShell-LinuxMint-Cinnamon)
+gives the most integrated experience, but Finder does not depend on MacShell or Hyprland.
+
+> **Status: 0.1.1, first public release.** See [Known limitations](#known-limitations).
+
+## Download and installation
+
+Prebuilt binaries are attached to every [release](https://github.com/jacobpowaza/MacSuite-Finder/releases/latest).
+You do not need Rust. Check downloads against `SHA256SUMS`:
+
+```sh
+sha256sum -c SHA256SUMS --ignore-missing
+```
+
+| Format | How |
+| --- | --- |
+| **AppImage** | `chmod +x macsuite-finder-*.AppImage && ./macsuite-finder-*.AppImage` |
+| **Debian / Ubuntu** | `sudo apt install ./macsuite-finder_*_amd64.deb` |
+| **Fedora** | `sudo dnf install ./macsuite-finder-*.x86_64.rpm` |
+| **openSUSE** | `sudo zypper install ./macsuite-finder-*.x86_64.rpm` |
+| **Arch Linux (from source)** | `cd dist/arch && makepkg -si` |
+| **Portable user install (tarball)** | extract, then `./install.sh` (installs to `~/.local`, no root) |
+
+Uninstall with `./uninstall.sh` (tarball), or your package manager. Installing changes no
+settings: Finder becomes your default file manager, or the Open/Save dialog for other apps,
+only if you opt in. See [docs/INTEGRATION.md](docs/INTEGRATION.md).
+
+## Features and capabilities
+
+### Four views
+Icons, list, columns and gallery, switched from the toolbar or the keyboard.
 
 | Icons | List |
 | --- | --- |
-| ![Icon view](docs/screenshots/icon-view.png) | ![List view](docs/screenshots/list-view.png) |
+| ![Icon view](docs/media/view-icon.png) | ![List view](docs/media/view-list.png) |
 
 | Columns | Gallery |
 | --- | --- |
-| ![Column view](docs/screenshots/column-view.png) | ![Gallery view](docs/screenshots/gallery-view.png) |
+| ![Column view](docs/media/view-column.png) | ![Gallery view](docs/media/view-gallery.png) |
 
-| Dark appearance | Quick Look |
+<img src="docs/media/view-switch.gif" width="720" alt="Switching between views">
+
+### Search
+Search by name or contents, narrow it with tokens such as `kind:pdf`, scope it to this computer or the current folder, and save a search.
+
+| Name and kind | File contents |
 | --- | --- |
-| ![Dark icon view](docs/screenshots/dark-icon-view.png) | ![Quick Look](docs/screenshots/quick-look.png) |
+| ![Search for kind:pdf](docs/media/search.png) | ![Contents search](docs/media/search-contents.png) |
 
-| Dark list | Settings |
+<img src="docs/media/search-typing.gif" width="720" alt="Results updating while typing a search">
+
+### Quick Look
+Preview a file without opening another app.
+
+<img src="docs/media/quicklook.gif" width="640" alt="Opening and closing Quick Look">
+
+### Context menus, drag and drop, and navigation
+Right-click for the actions that apply to the selection. Drag files between folders, the sidebar and panes.
+
+| Context menu | Drag and drop |
 | --- | --- |
-| ![Dark list view](docs/screenshots/dark-list-view.png) | ![Settings](docs/screenshots/settings.png) |
+| ![Context menu](docs/media/context-menu.gif) | ![Drag and drop](docs/media/drag-and-drop.gif) |
 
-The screenshots show generated demo files, captured from the app's own window on a private
-virtual display.
+<img src="docs/media/sidebar-navigation.gif" width="720" alt="Sidebar navigation and animated sidebar sections">
 
-## Features
+### Split view, terminal drawer, disk usage
+| Split view | Disk usage |
+| --- | --- |
+| ![Split view](docs/media/split-view.png) | ![Disk usage](docs/media/disk-usage.png) |
 
-- Icon, list, column and gallery views, with tabs and a split view.
-- Sidebar with Favorites, Locations and colour Tags. Drop a folder between the Favorites rows to
-  add it.
-- Files follow the pointer while you drag them.
-- Quick Look, fast search, an undoable file-operation queue and the Trash.
-- Draws its own title bar and window controls, with no system title bar on top.
-- Works as the system file manager and, optionally, as the Open/Save dialog for other apps.
-- Wayland and X11. Window size, state and (on X11) position are restored on the next launch.
+<img src="docs/media/terminal.gif" width="720" alt="Terminal drawer following the folder">
 
-## Build
+### Light and dark appearance
+Finder follows your theme.
+
+| Light | Dark |
+| --- | --- |
+| ![Light](docs/media/view-icon.png) | ![Dark](docs/media/view-icon-dark.png) |
+
+### And more
+- Batch rename, a command palette and Get Info.
+- Tabs, split view, per-folder views, session restore and bookmarks.
+- Fast search, colour tags and an undoable file-operation queue with conflict sheets (files are never silently overwritten).
+- Trash following the freedesktop specification.
+- Optional Git badges, a terminal drawer, a disk-usage view and custom Quick Actions.
+- Optional Vim-style keys, and a configurable shortcut map.
+
+Settings are under **Finder ▸ Settings**:
+
+<img src="docs/media/settings.png" width="640" alt="Settings window">
+
+## Software Update
+
+Open **Finder ▸ Settings ▸ General ▸ Software Update** to enable automatic checks, choose whether to include pre-releases or check manually. Finder displays the available version, release notes and download progress, and verifies downloads against the digitally signed release checksums before installing.
+
+<img src="docs/media/software-update.png" width="640" alt="Software Update shown with a simulated release">
+
+<sub>Software Update, shown with a simulated release.</sub>
+
+- **AppImage and user tarball:** updates install within Finder. A transaction keeps the previous release available for rollback and recovers an interrupted installation.
+- **Distribution packages and system installs:** Finder checks for releases and provides the appropriate manual installation instructions. Install and revert using your package manager or system installer.
+- Your existing preferences, saved searches, bookmarks and configuration remain in their XDG directories when updating.
+
+## Desktop integration
+
+- **Standalone:** works on GNOME, KDE Plasma, Hyprland, other wlroots compositors and X11.
+- **MacShell:** when MacShell is running, Finder hides its own menu bar and uses MacShell's.
+- **Default file manager:** opt-in from Settings, restorable. Adds `inode/directory` handling and `org.freedesktop.FileManager1`.
+- **Open/Save dialogs:** optional XDG portal backend (`macsuite-portal-integration enable`).
+- Desktop entry, AppStream metadata, hicolor icons and D-Bus activation are included in distribution packages.
+
+Details: [docs/INTEGRATION.md](docs/INTEGRATION.md) · [Packaging guide](docs/PACKAGING.md)
+
+## Supported platforms
+
+| | Status |
+| --- | --- |
+| Linux x86_64, X11 | Tested (private Xvfb, software Vulkan) |
+| Linux x86_64, Wayland | Tested (private Weston headless smoke test) |
+| Linux aarch64 | Source builds only; no prebuilt binaries |
+
+Prebuilt binaries require x86_64 Linux with glibc 2.35 or later, libxkbcommon, libxkbcommon-x11, libxcb, liblzma and system CA certificates; a Vulkan or OpenGL ES driver is recommended. Optional:
+git, gvfs, udisks2, poppler, ffmpegthumbnailer, a Secret Service provider
+(see [docs/PACKAGING.md](docs/PACKAGING.md)).
+
+## Building from source
 
 ```sh
-cargo build --release -p finder
+git clone https://github.com/jacobpowaza/MacSuite-Finder.git
+cd MacSuite-Finder
+cargo build --release --locked -p finder
 ./target/release/macsuite-finder [FOLDER…]
 ```
 
-## Install on Arch Linux
+Needs a current stable Rust (edition 2024), libxkbcommon and libxcb development packages, pkg-config and librsvg (`rsvg-convert` for packaging). Run tests in isolation with
+`tools/dev/isolated cargo test --workspace --locked`. Package builds: `packaging/` (see [docs/PACKAGING.md](docs/PACKAGING.md)).
 
-```sh
-cd dist/arch
-makepkg -si
-```
+## Known limitations
 
-The package installs:
+- Native Wayland smoke-tested with Weston. Wider compositor and desktop-environment verification remains open.
+- The experimental Authenticate helper is omitted from all official downloads pending further security review.
+- Left/Right in Quick Look do not move to the neighbouring file, and `.ts` files can be labelled "Message catalog" (a shared-mime-info ambiguity).
+- Window position is restored on X11 only (Wayland compositors place windows).
+- Optional icon overrides from a Mac are local-only, see [docs/CUSTOMIZING.md](docs/CUSTOMIZING.md).
 
-- the binary;
-- the desktop entry (`dist/linux/dev.macsuite.Finder.desktop`);
-- the AppStream metadata;
-- the application icon (scalable plus 16–512 px PNGs in hicolor);
-- the D-Bus activation file;
-- the opt-in file chooser portal backend.
+## Contributing
 
-For another distribution, copy the same files to the paths listed in `dist/arch/PKGBUILD`.
-
-## Make it the default file manager
-
-Installing changes no settings. The first time the app runs after it is installed, it asks once
-whether to become the default file manager. You can choose **Make Default** or **Not Now**, and tick
-"Don't ask again" to stop the question. You can make the same choice any time in
-**Settings ▸ General ▸ Default file manager**.
-
-When you confirm, it writes only per-user files:
-
-- `~/.config/mimeapps.list`: sets `inode/directory=dev.macsuite.Finder.desktop`. A
-  `<desktop>-mimeapps.list` that overrides it is updated too. Folders then open here from
-  `xdg-open`, desktop launchers and the portal.
-- `~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service`: "Show in Folder" in
-  browsers and other apps starts this app. It is written only if you don't already have one.
-- `~/.local/state/macsuite-finder/default-file-manager.toml`: the previous default, so it can be
-  restored.
-
-While it is the default, the running app also serves `org.freedesktop.FileManager1`. It takes the
-name over from another file manager that allows it, or else waits in line for it.
-
-**Restore** in the same place switches back to the previous file manager, or to the system's choice
-if there was none. It also removes the service file it wrote.
-
-## Use it for Open/Save dialogs (optional)
-
-See [crates/portal/dist/portal-setup.md](crates/portal/dist/portal-setup.md), or run
-`macsuite-portal-integration enable` (or `disable`).
-
-## Custom context-menu actions
-
-Add your own actions in **Settings ▸ Actions**, such as Open in VS Code, Open in Terminal or any
-shell command. Each action has:
-
-- an icon: a symbol, an installed app's icon, or an image file;
-- the items it shows for;
-- whether it runs in a terminal window.
-
-Commands run with `sh -c`. They can use these placeholders:
-
-| Placeholder | Expands to |
-|---|---|
-| `%F` | all selected paths |
-| `%f` | the first selected path |
-| `%d` | the current folder |
-| `%n` | the first name |
-| `%%` | a literal `%` |
-
-## Fonts and symbols
-
-The app does not ship any Apple assets. It uses SF Pro if you have installed it, and otherwise
-falls back to Inter or your system sans-serif font. You can override the original symbol glyphs
-by placing SVGs in `~/.local/share/macsuite-finder/symbols/`.
-
-## Using macOS icons from your own Mac
-
-The app ships its own original icons. If you own a Mac, you can make it use the real Finder
-icons instead: copy Apple's `.icns` files from your Mac into
-`~/.local/share/macsuite-finder/icons/` (`$XDG_DATA_HOME/macsuite-finder/icons/`). No renaming is
-needed. Any icon without a file there keeps its original artwork.
-
-**These files are Apple's copyrighted artwork. They are for your own use on your own machine:
-don't redistribute them, and never commit them to this repository or add them to a package.**
-
-1. On the Mac, in Terminal, collect the files. Names that your macOS version doesn't have are
-   reported and skipped:
-
-   ```sh
-   mkdir -p ~/finder-icons
-   CT=/System/Library/CoreServices/CoreTypes.bundle/Contents/Resources
-   for f in \
-     $CT/{GenericFolderIcon,DesktopFolderIcon,DocumentsFolderIcon,DownloadsFolder}.icns \
-     $CT/{ApplicationsFolderIcon,HomeFolderIcon,MusicFolderIcon,PicturesFolderIcon}.icns \
-     $CT/{MovieFolderIcon,PublicFolderIcon,GenericDocumentIcon,GenericApplicationIcon}.icns \
-     $CT/{TrashIcon,FullTrashIcon,AlertCautionIcon,GenericNetworkIcon}.icns \
-     $CT/{GenericFileServerIcon,ExecutableBinaryIcon,FinderIcon,CDAudioVolumeIcon}.icns \
-     $CT/{public.generic-pc,AirDrop,iCloud,iCloudDrive,GenericFontIcon}.icns \
-     /System/Library/CoreServices/Finder.app/Contents/Resources/Finder.icns \
-     /System/Library/Extensions/IOStorageFamily.kext/Contents/Resources/{Internal,External,Removable}.icns \
-     /System/Library/Extensions/IOCDStorageFamily.kext/Contents/Resources/CD.icns \
-     /System/Library/CoreServices/DiskImageMounter.app/Contents/Resources/diskcopy-doc.icns \
-     "/System/Library/CoreServices/Applications/Archive Utility.app/Contents/Resources/bah-zip.icns" \
-     /System/Applications/TextEdit.app/Contents/Resources/txt.icns \
-     /System/Applications/Preview.app/Contents/Resources/PDF.icns
-   do
-     if [ -f "$f" ]; then cp "$f" ~/finder-icons/; else echo "not on this Mac: $f"; fi
-   done
-   ```
-
-2. Copy the folder to the Linux machine, for example with `scp -r ~/finder-icons you@linux-pc:`
-   or on a USB stick.
-
-3. On Linux, put the files in place and restart the app:
-
-   ```sh
-   mkdir -p ~/.local/share/macsuite-finder/icons
-   cp ~/finder-icons/* ~/.local/share/macsuite-finder/icons/
-   ```
-
-To undo it, delete the files. The file names the app recognises, which of them are certain, and
-how to add icons that have no `.icns` file (for example on macOS 26, where some icons only exist
-inside `Assets.car`) are listed in
-[crates/finder/assets/icons/README.md](crates/finder/assets/icons/README.md).
+Bug reports and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and
+[SECURITY.md](SECURITY.md). Developer notes: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [AGENTS.md](AGENTS.md).
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). Dependency licences are checked with `cargo deny` (`deny.toml`).
+Finder ships only original icons, symbols and sounds and no Apple assets.

@@ -20,7 +20,7 @@ pub const TAB_ACTIONS: usize = 3;
 /// Height of each tab's window.
 pub fn height(tab: usize) -> u32 {
     match tab {
-        0 => 463,
+        0 => 714,
         1 => 362,
         2 if crate::airdrop::installed() => 748,
         2 => 720,
@@ -57,6 +57,21 @@ pub enum DefaultAsk {
     Make,
     Restore,
     Info,
+    /// Settings ▸ General ▸ Revert to Previous Version.
+    Revert,
+}
+
+/// What Settings ▸ General ▸ Software Update needs to know about the updater.
+pub struct UpdateView<'a> {
+    /// Unix seconds of the last answered check (0: never).
+    pub last_checked: u64,
+    /// A check or install is running.
+    pub busy: bool,
+    /// The version "Revert to Previous Version" restores, when there is one.
+    pub revert: Option<&'a str>,
+    /// This installation updates itself (AppImage, user install), as opposed to showing
+    /// instructions.
+    pub self_updating: bool,
 }
 
 /// The confirmation before making this the default file manager (Settings and the startup
@@ -78,6 +93,10 @@ pub struct SettingsOut {
     pub resize: Option<u32>,
     /// Confirmed: make this the default file manager (true) or restore the previous one.
     pub default_fm: Option<bool>,
+    /// Check Now was pressed.
+    pub check_now: bool,
+    /// Revert to Previous Version was confirmed.
+    pub revert: bool,
 }
 
 /// Values the pop-up menus set (`Cmd::SetPref`).
@@ -121,12 +140,12 @@ impl SettingsWin {
         SettingsWin { keyboard: crate::keymap::Editor::new(), tab: 0, tags_scroll: Scroller::new(), actions_scroll: Scroller::new(), quick_scroll: Scroller::new(), sel: None, bound: None, last_len: usize::MAX, name: TextEdit::new(""), command: TextEdit::new(""), image: TextEdit::new(""), focus: None, alert: None }
     }
 
-    pub fn ui(&mut self, ui: &mut Ui, focused: bool, s: &mut Settings) -> SettingsOut {
+    pub fn ui(&mut self, ui: &mut Ui, focused: bool, s: &mut Settings, upd: &UpdateView) -> SettingsOut {
         let mut out = SettingsOut::default();
         widgets::utility_frame(ui, "Settings", focused, 32.0);
         self.tab_bar(ui, &mut out);
         match self.tab {
-            0 => self.general(ui, s, &mut out),
+            0 => self.general(ui, s, &mut out, upd),
             1 => self.tags(ui, s, &mut out),
             2 => self.sidebar(ui, s, &mut out),
             TAB_ACTIONS => self.actions(ui, s, &mut out),
@@ -140,6 +159,7 @@ impl SettingsWin {
                 match ans.kind {
                     DefaultAsk::Make if ans.button == 1 => out.default_fm = Some(true),
                     DefaultAsk::Restore if ans.button == 1 => out.default_fm = Some(false),
+                    DefaultAsk::Revert if ans.button == 1 => out.revert = true,
                     _ => {}
                 }
             }
@@ -171,7 +191,7 @@ impl SettingsWin {
         }
     }
 
-    fn general(&mut self, ui: &mut Ui, s: &mut Settings, out: &mut SettingsOut) {
+    fn general(&mut self, ui: &mut Ui, s: &mut Settings, out: &mut SettingsOut, upd: &UpdateView) {
         let id = Id::new("settings-general");
         let x = 30.0;
         let mut y = 104.0;
@@ -225,8 +245,9 @@ impl SettingsWin {
         y += h + 10.0;
         let bl = ui.layout(&button, FontSpec::regular(13.0), TextOpts::unbounded());
         let br = rect(x + 18.0, y, (bl.width + 28.0).max(120.0), 24.0);
+        let mut below = br.bottom() + 15.0;
         if let Some(hints) = CAPABILITIES.get() {
-            widgets::help_text(ui, x, br.bottom()+15., 323., hints);
+            below += widgets::help_text(ui, x, below, 323., hints) + 8.0;
         }
         if widgets::button(ui, id.with("default-fm"), br, &button, false, enabled && self.alert.is_none())
             && let Some(st) = st
@@ -238,6 +259,40 @@ impl SettingsWin {
                 let (title, msg) = make_default_text(st.current.as_deref());
                 crate::alert::Alert::new(DefaultAsk::Make, title, msg).buttons(&["Cancel", "Make Default"], Some(1), Some(0))
             });
+        }
+        self.software_update(ui, s, out, upd, x, below + 18.0);
+    }
+
+    /// Settings ▸ General ▸ Software Update: the automatic check is on by default, so it is shown
+    /// here plainly, with what it does, Check Now, and when it last ran.
+    fn software_update(&mut self, ui: &mut Ui, s: &mut Settings, out: &mut SettingsOut, upd: &UpdateView, x: f32, mut y: f32) {
+        let id = Id::new("settings-updates");
+        let t = ui.theme.clone();
+        ui.fill(rect(x, y - 10.0, 317.0, 0.5), 0.0, t.separator);
+        widgets::section_label(ui, x, y, "Software Update:");
+        y += 24.0;
+        row_checkbox(ui, id.with("auto"), x + 18.0, y, "Automatically check for updates", &mut s.updates.auto_check, &mut out.changed);
+        y += 22.0;
+        let h = widgets::help_text(ui, x + 36.0, y, 290.0, "Once a day at most, a little after Finder starts, Finder asks GitHub whether a newer release exists. Nothing else is sent. The first check happens a day after you first used Finder.");
+        y += h + 10.0;
+        row_checkbox(ui, id.with("pre"), x + 18.0, y, "Include pre-releases", &mut s.updates.include_prereleases, &mut out.changed);
+        y += 32.0;
+        if widgets::button(ui, id.with("now"), rect(x + 18.0, y, 100.0, 24.0), "Check Now", false, !upd.busy && self.alert.is_none()) {
+            out.check_now = true;
+        }
+        let text = crate::updates::last_checked_text(upd.last_checked, update::http::now_secs());
+        let l = ui.layout(&text, FontSpec::regular(11.0), TextOpts::unbounded());
+        ui.text(&l, pt(x + 130.0, y + 12.0 - l.height * 0.5), t.secondary);
+        y += 34.0;
+        if !upd.self_updating {
+            widgets::help_text(ui, x + 18.0, y, 300.0, "This copy of Finder was installed by a package manager or another means that Finder doesn’t change. It shows you what to do when an update is available.");
+        } else if let Some(prev) = upd.revert {
+            let label = "Revert to Previous Version…";
+            let bw = ui.layout(label, FontSpec::regular(13.0), TextOpts::unbounded()).width + 28.0;
+            if widgets::button(ui, id.with("revert"), rect(x + 18.0, y, bw, 24.0), label, false, !upd.busy && self.alert.is_none()) {
+                let what = if prev == "previous" { "the version you had before the last update".to_string() } else { format!("Finder {prev}") };
+                self.alert = Some(crate::alert::Alert::new(DefaultAsk::Revert, "Go back to the previous version?", format!("Finder will switch back to {what}. Your settings and files are not touched. Restart Finder afterwards to use it.")).buttons(&["Cancel", "Revert"], Some(1), Some(0)));
+            }
         }
     }
 

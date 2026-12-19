@@ -8,3 +8,14 @@ dist/arch/src/
 dist/arch/pkg/
 dist/arch/*.pkg.tar.*
 dist/release/
+
+# Local secrets and generated credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+packaging/out/

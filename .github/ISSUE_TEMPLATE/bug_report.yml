@@ -1,0 +1,28 @@
+name: Bug report
+description: Something does not work
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes: {label: Finder version, description: Output of `macsuite-finder --version`}
+    validations: {required: true}
+  - type: input
+    id: env
+    attributes: {label: Distribution and desktop, placeholder: "Fedora 42, GNOME, Wayland"}
+    validations: {required: true}
+  - type: dropdown
+    id: install
+    attributes:
+      label: How was it installed
+      options: [AppImage, .deb, .rpm, Arch package, Tarball / install.sh, Built from source]
+  - type: textarea
+    id: steps
+    attributes: {label: Steps to reproduce}
+    validations: {required: true}
+  - type: textarea
+    id: expected
+    attributes: {label: Expected and actual behaviour}
+    validations: {required: true}
+  - type: textarea
+    id: logs
+    attributes: {label: Logs, description: "Run with RUST_LOG=info from a terminal. Remove personal paths first."}

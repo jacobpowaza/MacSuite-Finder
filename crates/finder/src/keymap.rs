@@ -117,6 +117,7 @@ catalog! {
 "merge-windows","Merge All Windows",MergeAllWindows,"";
 "palette","Command Palette",Palette,"Cmd+K|Cmd+Shift+P";
 "settings","Settings…",ShowSettings,"Cmd+,";
+"check-updates","Check for Updates…",CheckForUpdates,"";
 "quit","Quit Finder",Quit,"Cmd+Q";
 }
 }

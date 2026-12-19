@@ -45,6 +45,7 @@ pub const ACTIONS: &[(&str, &str, &[&str])] = &[
     ("copy-path", "Copy as Pathname", &["clipboard", "path"]),
     ("terminal", "Open Terminal Here", &["shell", "console", "cli"]),
     ("toggle-terminal", "Show Terminal", &["drawer", "shell", "console"]),
+    ("check-updates", "Check for Updates…", &["software update", "upgrade", "new version", "release"]),
     ("settings", "Settings", &["preferences", "options", "sidebar", "tags"]),
     ("go-to-folder", "Go to Folder…", &["path", "goto", "location", "open"]),
     ("connect-to-server", "Connect to Server…", &["smb", "sftp", "network", "share", "mount", "nfs", "webdav"]),

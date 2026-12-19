@@ -211,7 +211,7 @@ cmd_status() {
     fi
     if [ -n "$effective" ]; then
         say "Effective portal configuration: $effective"
-        line=$(grep -E "^[[:space:]]*$KEY[[:space:]]*=" -- "$effective" | tail -n 1 || true)
+        line=$(grep -E "^[[:space:]]*${KEY}[[:space:]]*=" -- "$effective" | tail -n 1 || true)
         say "  FileChooser: ${line:-<not set; default backend>}"
     else
         say "Effective portal configuration: <none; legacy UseIn matching>"

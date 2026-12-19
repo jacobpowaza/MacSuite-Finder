@@ -17,6 +17,7 @@ effect is unavailable.
 | `search`   | file-name index, full-text/line search, query language, saved searches |
 | `sound`    | synthesized interface sounds and a dlopen'ed PulseAudio/PipeWire player |
 | `portal`   | D-Bus: XDG Desktop Portal FileChooser backend, org.freedesktop.FileManager1, single instance |
+| `update`   | GitHub release discovery, signed downloads, install-channel detection, transaction recovery and rollback |
 | `finder`   | the application (binary `macsuite-finder`, app id `dev.macsuite.Finder`) |
 
 ## Rules every crate follows

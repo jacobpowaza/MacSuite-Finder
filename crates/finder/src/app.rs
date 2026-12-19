@@ -82,6 +82,9 @@ pub struct FinderApp {
     viewopts: Option<WindowRuntime>,
     /// The Settings window.
     settings_win: Option<(WindowRuntime, crate::settings_ui::SettingsWin)>,
+    /// Software Update: what it knows, and its window (Finder ▸ Check for Updates…).
+    update: crate::updates::Controller,
+    update_win: Option<(WindowRuntime, crate::update_ui::UpdateWin)>,
     /// The startup offer to become the default file manager was shown this run.
     offered_default: bool,
     infos: AHashMap<WindowId, (WindowRuntime, crate::getinfo::GetInfo)>,
@@ -148,7 +151,7 @@ impl FinderApp {
         crate::keymap::init(&settings.general.command_key);
         let text = gfx::TextSystem::new();
         let res = gfx::Resources::new(text);
-        let mut app = FinderApp { git: None, gfx: Gfx::new(res), theme: Theme::new(system_appearance(), Accent::Blue), windows: AHashMap::new(), menus: AHashMap::new(), pending_cmd: Vec::new(), exit: false, script: crate::script::Script::from_env(), jobs: crate::jobs::Jobs::new(p.waker()), progress: None, paste_seq: 0, volumes: None, volume_list: Vec::new(), drag_sources: Vec::new(), drag_icon: None, kb_focus: None, menubars: AHashMap::new(), bar_failed: Default::default(), bar_press: false, frames: AHashMap::new(), archive_drag: None, search: None, palette_handles: AHashMap::new(), ql: None, settings: Default::default(), inbox: Default::default(), sounds: sound::Sounds::new(sound::SoundPrefs::default()), last_window: None, infos: AHashMap::new(), usage: AHashMap::new(), chooser, viewopts: None, settings_win: None, offered_default: false, session: SessionState::default() };
+        let mut app = FinderApp { git: None, gfx: Gfx::new(res), theme: Theme::new(system_appearance(), Accent::Blue), windows: AHashMap::new(), menus: AHashMap::new(), pending_cmd: Vec::new(), exit: false, script: crate::script::Script::from_env(), jobs: crate::jobs::Jobs::new(p.waker()), progress: None, paste_seq: 0, volumes: None, volume_list: Vec::new(), drag_sources: Vec::new(), drag_icon: None, kb_focus: None, menubars: AHashMap::new(), bar_failed: Default::default(), bar_press: false, frames: AHashMap::new(), archive_drag: None, search: None, palette_handles: AHashMap::new(), ql: None, settings: Default::default(), inbox: Default::default(), sounds: sound::Sounds::new(sound::SoundPrefs::default()), last_window: None, infos: AHashMap::new(), usage: AHashMap::new(), chooser, viewopts: None, settings_win: None, offered_default: false, session: SessionState::default(), update: crate::updates::Controller::new(p.waker()), update_win: None };
         if app.script.is_some() {
             p.set_timer(crate::script::TIMER_ID, std::time::Duration::from_millis(1500));
         }
@@ -175,6 +178,13 @@ impl FinderApp {
         let aw = p.waker();
         crate::appdb::start(move || aw.send(AppMsg::AppsReady));
         app.settings = settings;
+        // Software Update: repair an interrupted install, note the first run, and (once, after a
+        // delay, only if due) check. Not in portal mode (no windows of its own) and not in
+        // scripted runs unless a test build asks for it.
+        if app.chooser.is_none() && (app.script.is_none() || crate::updates::STARTUP_CHECK_IN_SCRIPTS) {
+            app.update.startup();
+            p.set_timer(crate::updates::TIMER, crate::updates::startup_delay());
+        }
         crate::quick::configure(&app.settings);
         app.inbox = inbox;
         app.sounds = sound::Sounds::new(app.settings.sound_prefs());
@@ -643,6 +653,11 @@ impl FinderApp {
             self.show_settings(p);
             return;
         }
+        if cmd == Cmd::CheckForUpdates {
+            self.update.manual_check(&self.settings);
+            self.show_update_window(p);
+            return;
+        }
         if let Cmd::InfoOwner(_) | Cmd::InfoGroup(_) = cmd {
             if let Some((_, gi)) = self.infos.get_mut(&owner) {
                 match cmd {
@@ -697,7 +712,7 @@ impl FinderApp {
 
     /// The open utility window (for scripted input): Settings, else View Options.
     fn utility_window(&self) -> Option<WindowId> {
-        self.settings_win.as_ref().map(|(rt, _)| rt.id).or_else(|| self.viewopts.as_ref().map(|rt| rt.id)).or_else(|| self.usage.keys().next().copied()).or_else(|| self.infos.keys().next().copied())
+        self.update_win.as_ref().map(|(rt, _)| rt.id).or_else(|| self.settings_win.as_ref().map(|(rt, _)| rt.id)).or_else(|| self.viewopts.as_ref().map(|rt| rt.id)).or_else(|| self.usage.keys().next().copied()).or_else(|| self.infos.keys().next().copied())
     }
 
     /// ⌘,: show the Settings window (one at a time).
@@ -811,7 +826,13 @@ impl FinderApp {
                 let focused = rt.state.activated;
                 let mut out = crate::settings_ui::SettingsOut::default();
                 let settings = &mut self.settings;
-                let reqs = rt.frame(p, &mut self.gfx, &self.theme, |ui| out = sw.ui(ui, focused, settings));
+                let upd = crate::settings_ui::UpdateView {
+                    last_checked: self.update.last_checked,
+                    busy: self.update.busy || matches!(self.update.model, crate::updates::Model::Working { .. }),
+                    revert: self.update.revert.as_deref(),
+                    self_updating: self.update.channel.as_ref().is_some_and(|c| c.can_self_update()),
+                };
+                let reqs = rt.frame(p, &mut self.gfx, &self.theme, |ui| out = sw.ui(ui, focused, settings, &upd));
                 let rest = rt.apply_requests(p, reqs);
                 let sid = rt.id;
                 if rest.iter().any(|r| matches!(r, ui::Request::Close)) {
@@ -841,10 +862,156 @@ impl FinderApp {
                         self.menus.insert(m.rt.id, m);
                     }
                 }
+                if out.check_now {
+                    self.update.manual_check(&self.settings);
+                    self.show_update_window(p);
+                }
+                if out.revert {
+                    self.update.revert();
+                    self.show_update_window(p);
+                }
             }
             other => {
                 if let Err(e) = rt.handle(p, &mut self.gfx, &other) {
                     log::error!("settings surface: {e}");
+                }
+            }
+        }
+    }
+
+    // ---- Software Update ----------------------------------------------------------------
+
+    /// Show (or raise) the Software Update window for what the controller holds.
+    fn show_update_window(&mut self, p: &mut Platform) {
+        if let Some((rt, _)) = &self.update_win {
+            p.request_redraw(rt.id);
+            p.activate(rt.id);
+            self.sync_update_size(p);
+            return;
+        }
+        let h = crate::update_ui::height(&self.update.model);
+        let opts = WindowOptions { title: "Software Update".into(), app_id: APP_ID.into(), width: crate::update_ui::WIDTH, height: h, min_size: (crate::update_ui::WIDTH, 150), parent: None, modal: false, position: None };
+        let id = p.create_window(&opts);
+        self.update_win = Some((WindowRuntime::new(id), crate::update_ui::UpdateWin::new()));
+    }
+
+    fn sync_update_size(&mut self, p: &mut Platform) {
+        if let Some((rt, _)) = &self.update_win {
+            let h = crate::update_ui::height(&self.update.model);
+            if p.window_size(rt.id).is_some_and(|(_, ch, _)| ch != h) {
+                p.request_size(rt.id, crate::update_ui::WIDTH, h);
+            }
+        }
+    }
+
+    fn close_update_window(&mut self, p: &mut Platform) {
+        if let Some((mut rt, _)) = self.update_win.take() {
+            rt.destroy(p);
+        }
+        self.update.dismiss();
+    }
+
+    /// A worker finished something (check, progress, install, revert).
+    fn update_msg(&mut self, p: &mut Platform, msg: crate::updates::Msg) {
+        let handled = self.update.handle(msg);
+        if let Some((title, text)) = handled.notice {
+            let a = crate::alert::Alert::new(crate::browser::AlertKind::Info, title, text);
+            self.jobs.prompts.push_back((self.last_window, a));
+            self.show_prompts(p);
+        }
+        if handled.show {
+            self.show_update_window(p);
+        }
+        self.sync_update_size(p);
+        if let Some((rt, _)) = &self.update_win {
+            p.request_redraw(rt.id);
+        }
+        if let Some((rt, _)) = &self.settings_win {
+            p.request_redraw(rt.id);
+        }
+    }
+
+    fn update_action(&mut self, p: &mut Platform, a: crate::update_ui::UpdateAction) {
+        use crate::update_ui::UpdateAction as A;
+        match a {
+            A::Install => self.update.install(),
+            A::RemindLater => {
+                self.update.remind_later();
+                self.close_update_window(p);
+            }
+            A::Skip => {
+                self.update.skip_version();
+                self.close_update_window(p);
+            }
+            A::Cancel => {
+                if matches!(self.update.model, crate::updates::Model::Working { .. }) {
+                    self.update.cancel();
+                } else {
+                    self.close_update_window(p);
+                }
+            }
+            A::Retry => self.update.retry(&self.settings),
+            A::Close => self.close_update_window(p),
+            A::CheckAgain => self.update.manual_check(&self.settings),
+            A::CopyCommand(c) => p.set_clipboard(vec![("text/plain;charset=utf-8".into(), c.clone().into_bytes()), ("UTF8_STRING".into(), c.into_bytes())]),
+            A::OpenPage(u) => crate::launch::open_url(&u),
+            A::Restart => self.restart_finder(p),
+        }
+        if let Some((rt, _)) = &self.update_win {
+            p.request_redraw(rt.id);
+        }
+        self.sync_update_size(p);
+    }
+
+    /// Restart Finder after an update or revert: save the session, start the installed program
+    /// (it waits for this process to exit, then restores the session) and quit.
+    fn restart_finder(&mut self, p: &mut Platform) {
+        let exe = match &self.update.model {
+            crate::updates::Model::Installed { restart, .. } | crate::updates::Model::Reverted { restart } => restart.clone(),
+            _ => return,
+        };
+        let problem = if !self.jobs.jobs.is_empty() {
+            Some(("File operations are in progress.".to_string(), "Wait for them to finish or cancel them before restarting Finder.".to_string()))
+        } else {
+            self.save_session(p);
+            crate::prefs::drain();
+            match crate::updates::spawn_restart(&exe) {
+                Ok(()) => {
+                    self.exit = true;
+                    p.quit();
+                    None
+                }
+                Err(e) => Some(("Finder couldn’t restart.".to_string(), format!("Open Finder again yourself. {e}"))),
+            }
+        };
+        if let Some((title, text)) = problem {
+            let a = crate::alert::Alert::new(crate::browser::AlertKind::Info, title, text).caution();
+            self.jobs.prompts.push_back((self.last_window, a));
+            self.show_prompts(p);
+        }
+    }
+
+    fn update_event(&mut self, p: &mut Platform, ev: Event) {
+        let Some((rt, uw)) = self.update_win.as_mut() else { return };
+        match ev {
+            Event::CloseRequested { .. } => self.close_update_window(p),
+            Event::Draw { .. } => {
+                let focused = rt.state.activated;
+                let mut out = crate::update_ui::UpdateOut::default();
+                let (model, last) = (&self.update.model, self.update.last_checked);
+                let reqs = rt.frame(p, &mut self.gfx, &self.theme, |ui| out = uw.ui(ui, focused, model, last));
+                let rest = rt.apply_requests(p, reqs);
+                if rest.iter().any(|r| matches!(r, ui::Request::Close)) {
+                    self.close_update_window(p);
+                    return;
+                }
+                for a in out.actions {
+                    self.update_action(p, a);
+                }
+            }
+            other => {
+                if let Err(e) = rt.handle(p, &mut self.gfx, &other) {
+                    log::error!("software update surface: {e}");
                 }
             }
         }
@@ -2136,6 +2303,7 @@ impl App for FinderApp {
                             }
                         }
                         AppMsg::SettingsTools => { if let Some((rt, _)) = &self.settings_win { p.request_redraw(rt.id); } }
+                        AppMsg::Update(msg) => self.update_msg(p, msg),
                         AppMsg::Archive {win,generation,event} => {
                             if let Some((_,w)) = self.windows.get_mut(&win) {
                                 w.archive_event(generation,event);
@@ -2427,6 +2595,10 @@ impl App for FinderApp {
                 self.sync_progress(p);
                 return;
             }
+            Event::Timer { id } if id == crate::updates::TIMER => {
+                self.update.auto_check(&self.settings);
+                return;
+            }
             Event::ClipboardData { mime, data, request } => {
                 if let Some((win, (_, w))) = self.windows.iter_mut().find(|(_, (_, w))| w.terminal.paste_request == Some(request)) {
                     w.terminal.paste_request = None;
@@ -2510,6 +2682,10 @@ impl App for FinderApp {
         }
         if self.viewopts.as_ref().is_some_and(|rt| rt.id == win) {
             self.viewopts_event(p, ev);
+            return;
+        }
+        if self.update_win.as_ref().is_some_and(|(rt, _)| rt.id == win) {
+            self.update_event(p, ev);
             return;
         }
         if self.settings_win.as_ref().is_some_and(|(rt, _)| rt.id == win) {

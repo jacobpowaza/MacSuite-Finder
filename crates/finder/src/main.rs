@@ -45,6 +45,8 @@ mod sym;
 mod terminal;
 mod thumbs;
 mod trashstate;
+mod update_ui;
+mod updates;
 mod usage;
 mod tagsheet;
 mod viewopts;
@@ -54,6 +56,10 @@ mod widgets;
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
+
+/// Set by a Finder that restarts itself: the new process waits for this pid to exit (see
+/// `updates::spawn_restart`).
+pub const RESTART_ENV: &str = "MACSUITE_RESTART_AFTER_PID";
 
 /// Launches forwarded from other processes (single instance), delivered to the UI thread.
 #[derive(Default)]
@@ -155,7 +161,8 @@ fn usage() {
          --dbus-activated   started by D-Bus activation (no window until asked)\n  \
          --standalone       do not use or claim the single-instance D-Bus name\n  \
          --portal-backend   serve the XDG Desktop Portal file chooser (Open/Save panels)\n  \
-         -h, --help         show this help"
+         -h, --help         show this help\n  \
+         -V, --version      print the version"
     );
 }
 
@@ -176,6 +183,10 @@ fn main() {
                 usage();
                 return;
             }
+            Some("-V") | Some("--version") => {
+                println!("macsuite-finder {}", env!("CARGO_PKG_VERSION"));
+                return;
+            }
             Some(s) if s.starts_with("--") => {
                 eprintln!("macsuite-finder: unknown option {s}");
                 usage();
@@ -184,6 +195,7 @@ fn main() {
             _ => paths.push(a),
         }
     }
+    updates::wait_for_restart_parent();
     let settings = prefs::Settings::load();
     let inbox = Arc::new(LaunchInbox::default());
     if portal_backend {

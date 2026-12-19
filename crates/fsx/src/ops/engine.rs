@@ -83,7 +83,13 @@ impl OpsEngine {
         let inner = self.inner.clone();
         let c = ctl.clone();
         let spawned = std::thread::Builder::new().name(format!("fsx-job-{id}")).spawn(move || {
-            let report = execute(id, &spec, origin, c, inner.shared.clone(), inner.trash.clone());
+            // A panic in a job must still finish it, or the UI waits forever and `wait_all` never returns.
+            let report = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| execute(id, &spec, origin.clone(), c, inner.shared.clone(), inner.trash.clone())))
+                .unwrap_or_else(|_| {
+                    log::error!("job {id} panicked");
+                    let err = FsError::from_io(&std::io::Error::other("internal error"), std::path::Path::new(""));
+                    JobReport { job_id: id, kind: spec.kind(), origin, status: JobStatus::Failed(err), results: vec![], skipped: vec![], undo: None }
+                });
             {
                 let cbs = inner.shared.cbs.lock();
                 if let Some(f) = &cbs.finished {

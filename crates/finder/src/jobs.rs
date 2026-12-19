@@ -374,7 +374,7 @@ fn frac(p: &Progress) -> Option<f32> {
     }
 }
 
-fn about(secs: u64) -> String {
+pub(crate) fn about(secs: u64) -> String {
     match secs {
         0..=4 => "About 5 seconds".into(),
         5..=59 => format!("About {} seconds", secs.div_ceil(5) * 5),

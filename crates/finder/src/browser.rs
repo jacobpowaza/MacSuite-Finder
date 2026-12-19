@@ -92,6 +92,8 @@ pub enum AppMsg {
     Archive { win: WindowId, generation: u64, event: fsx::ListEvent },
     ArchiveCached(crate::archives::Request, Result<Vec<fsx::Entry>, fsx::FsError>),
     SettingsTools,
+    /// Software Update worker results (see `updates.rs`).
+    Update(crate::updates::Msg),
     Terminal(WindowId, crate::terminal::Message),
     Git(crate::git::Message),
     Dir { win: WindowId, ev: fsx::DirEvent },
@@ -3278,6 +3280,7 @@ impl BrowserWindow {
             }
             Cmd::ShowViewOptions => out.push(AppAction::Command(Cmd::ShowViewOptions)),
             Cmd::ShowSettings => out.push(AppAction::Command(Cmd::ShowSettings)),
+            Cmd::CheckForUpdates => out.push(AppAction::Command(Cmd::CheckForUpdates)),
             Cmd::MergeAllWindows => out.push(AppAction::Command(Cmd::MergeAllWindows)),
             other => log::info!("command not available yet: {other:?}"),
         }

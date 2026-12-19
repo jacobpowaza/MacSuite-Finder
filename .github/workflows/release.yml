@@ -1,0 +1,150 @@
+name: Release
+
+# Push a version tag to build, verify, sign and publish the release artifacts.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_PROFILE_TEST_DEBUG: "0"
+  # SHA-256 of the official appimagetool-x86_64.AppImage for this version.
+  APPIMAGETOOL_VERSION: "1.9.0"
+  APPIMAGETOOL_SHA256: "46fdd785094c7f6e545b61afcfb0f3d98d8eab243f644b4b17698c01d06083d1"
+  APPIMAGE_RUNTIME_SHA256: "617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46"
+
+jobs:
+  build:
+    # Ubuntu 22.04 (glibc 2.35) so the binary runs on current and most older distributions.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Tag matches the crate version
+        run: |
+          ver="$(sed -n '/^\[workspace.package\]/,/^\[/{s/^version *= *"\(.*\)"/\1/p}' Cargo.toml | head -n1)"
+          if [ "${GITHUB_REF_NAME}" != "v${ver}" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match Cargo.toml version ${ver}"
+            exit 1
+          fi
+
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libwayland-dev \
+            dbus git librsvg2-bin rpm desktop-file-utils appstream shellcheck libxml2-utils \
+            xz-utils binutils ca-certificates cpio
+
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Validate packaging files
+        run: packaging/validate.sh
+
+      - name: Tests
+        run: tools/dev/isolated cargo test --workspace --locked
+
+      - name: Remove test build products
+        run: cargo clean --profile dev
+
+      - name: Build release binaries
+        run: packaging/build-release.sh
+
+      - name: Tarball, .deb and .rpm
+        run: |
+          packaging/make-tarball.sh
+          packaging/make-deb.sh
+          packaging/make-rpm.sh
+
+      - name: AppImage
+        run: |
+          url="https://github.com/AppImage/appimagetool/releases/download/${APPIMAGETOOL_VERSION}/appimagetool-x86_64.AppImage"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/appimagetool" "$url"
+          sum="$(sha256sum "$RUNNER_TEMP/appimagetool" | cut -d' ' -f1)"
+          if [ "$sum" != "$APPIMAGETOOL_SHA256" ]; then
+            echo "::error::appimagetool checksum mismatch ($sum)"; exit 1
+          fi
+          chmod +x "$RUNNER_TEMP/appimagetool"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/runtime-x86_64" \
+            https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64
+          printf '%s  %s\n' "$APPIMAGE_RUNTIME_SHA256" "$RUNNER_TEMP/runtime-x86_64" | sha256sum -c -
+          APPIMAGETOOL="$RUNNER_TEMP/appimagetool" APPIMAGE_RUNTIME="$RUNNER_TEMP/runtime-x86_64" \
+            APPIMAGE_BINARY="$PWD/target/release/macsuite-finder" packaging/make-appimage.sh
+
+      - name: Inspect packages
+        run: |
+          ls -l packaging/out
+          dpkg-deb --info packaging/out/*.deb
+          rpm -qip packaging/out/*.rpm
+          ldd target/release/macsuite-finder
+          packaging/test-release.sh packaging/out
+
+      - name: Checksums
+        run: packaging/checksums.sh packaging/out
+
+      - name: Build signing tool
+        run: cargo build --locked -p update --example release_sign
+
+      - name: Sign release checksums
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: packaging/sign.sh packaging/out
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-files
+          path: packaging/out/*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-files
+          path: files
+      - name: Verify artifacts and publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          (cd files && sha256sum -c SHA256SUMS && test -s SHA256SUMS.sig)
+          {
+            cat RELEASE_NOTES.md
+            printf '\n## Downloads\n\n'
+            printf -- '- `macsuite-finder-*-linux-*.tar.xz`: compatible Linux distributions, no root needed: extract and run `./install.sh`\n'
+            printf -- '- `.deb`: Debian, Ubuntu and derivatives; `.rpm`: Fedora, openSUSE and derivatives\n'
+            printf -- '- `.AppImage`: runs on compatible Linux distributions with FUSE or extract-and-run\n'
+            printf -- '- `SHA256SUMS`: verify with `sha256sum -c SHA256SUMS --ignore-missing`; `SHA256SUMS.sig` is the Ed25519 signature\n'
+          } > notes.md
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
+            gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber files/*
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file notes.md
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+              --title "Finder ${TAG#v}" --notes-file notes.md files/*
+          fi
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir uploaded
+          (cd uploaded && sha256sum -c SHA256SUMS && cmp SHA256SUMS.sig ../files/SHA256SUMS.sig)
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false

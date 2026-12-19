@@ -1,23 +1,24 @@
-# Finder 0.1.0
+# Finder 0.1.1 — first public release
 
-A file manager for Linux desktops with icon, list, column and gallery views, tabs, tags, Quick Look,
-search, an undoable operation queue and the Trash. It runs on Wayland and X11.
+A file manager for Linux with icon, list, column and gallery views, tabs and split view, tags,
+Quick Look, search, an undoable operation queue and the Trash. Wayland and X11. Best with
+MacShell, fully usable without it.
 
-## Install (Arch Linux)
+## Install
+- AppImage: `chmod +x` and run.
+- `.deb` / `.rpm`: install with your package manager.
+- Portable user install: extract the tarball and run `./install.sh` (user install, no root).
+- Verify with `sha256sum -c SHA256SUMS --ignore-missing`.
 
-```sh
-sudo pacman -U macsuite-finder-0.1.0-1-x86_64.pkg.tar.zst
-```
+Installing changes no settings; default-file-manager and portal integration are opt-in.
 
-Installing changes no settings. See the README for making it the default file manager and for the
-Open/Save dialog integration.
+## Software Update
 
-## Notes
+Finder checks GitHub Releases for newer versions and presents release notes in its own Software Update window. Writable AppImage and user installations support signed downloads, progress, retry, recovery and rollback; system and package-managed installations use their installation tools. Preferences and configuration survive updates.
 
-- Licensed under the MIT licence.
-- The automated screenshot runs used X11; Wayland was not covered by them.
-- Window position is restored on X11 only, because Wayland compositors place windows themselves.
-
-## Checksums
-
-See `SHA256SUMS`.
+## Known limitations
+- X11 and headless Weston Wayland smoke tests passed; broader compositor testing remains open.
+- The experimental Authenticate helper is omitted from official packages pending further security review.
+- Left/Right in Quick Look do not move to the neighbouring file, and `.ts` files can be labelled "Message catalog" (a shared-mime-info ambiguity).
+- x86_64 binaries only, with glibc 2.35 or later.
+- This is an initial 0.x release; expect rough edges.
