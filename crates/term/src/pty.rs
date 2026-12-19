@@ -176,6 +176,18 @@ pub(crate) fn foreground_pgrp(master: RawFd) -> Option<i32> {
     (pg > 0).then_some(pg)
 }
 
+/// Whether Ctrl+C is handled by the kernel as an interrupt and clears canonical input.
+/// Used before sending a blank Return to unblock a shell after an interrupt.
+pub(crate) fn canonical_interrupts(fd: RawFd) -> bool {
+    // SAFETY: tcgetattr fills a properly aligned termios on success.
+    unsafe {
+        let mut tio: libc::termios = std::mem::zeroed();
+        libc::tcgetattr(fd, &mut tio) == 0
+            && tio.c_lflag & (libc::ICANON | libc::ISIG | libc::NOFLSH) == libc::ICANON | libc::ISIG
+            && tio.c_cc[libc::VINTR] == 3
+    }
+}
+
 pub(crate) fn kill_group(pgid: i32, sig: libc::c_int) {
     if pgid > 1 {
         // SAFETY: signals only the given process group (negative pid).

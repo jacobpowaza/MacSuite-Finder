@@ -25,7 +25,7 @@ struct Harness {
 
 fn opts(cwd: &Path, home: &Path) -> SessionOptions {
     let mut o = SessionOptions::new(cwd);
-    o.program = Some(PathBuf::from("/bin/sh"));
+    o.program = Some(std::env::var_os("MACSUITE_TEST_SHELL").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/bin/sh")));
     o.env = vec![
         ("PS1".into(), PROMPT_PS1.into()),
         ("HOME".into(), home.as_os_str().to_owned()),
@@ -91,13 +91,18 @@ impl Harness {
         self.session.write_input(b"\r");
     }
 
-    /// Runs a command and waits until it finished: a marker command typed after it must print.
+    /// Runs a command and waits until its output and following prompt have arrived.
+    /// Send the marker in the same command line so canonical-mode shells cannot echo
+    /// the second command before printing their own prompt for it.
     fn run(&mut self, line: &str) {
         self.markers += 1;
         let marker = format!("__done_{}", self.markers);
-        self.type_line(line);
-        self.type_line(&format!("echo {marker}"));
-        self.wait(|h| h.screen().lines().any(|l| l == marker), &format!("`{line}` to finish"));
+        self.type_line(&format!("{line}; printf '\\n__done_%s\\n' {}", self.markers));
+        self.wait(|h| {
+            let screen = h.screen();
+            screen.lines().any(|l| l == marker)
+                && screen.lines().filter(|l| !l.is_empty()).last() == Some(PROMPT)
+        }, &format!("`{line}` to finish"));
     }
 }
 
@@ -211,7 +216,7 @@ fn cd_waits_for_partially_typed_line() {
     h.session.write_input(b"echo partial");
     h.wait_screen(|s| s.contains("echo partial"), "typed text echoed");
     assert_eq!(h.session.cd(&target).unwrap(), CdStatus::Deferred);
-    // Ctrl+U clears the line; the cd goes out on the next output once the shell is idle.
+    // Ctrl+C cancels the line; the cd goes out after the shell acknowledges the interrupt.
     h.session.send_key(Key::Char('c'), Mods::CTRL);
     let want = canon(&target);
     h.wait(|h| h.session.shell_cwd().as_deref() == Some(&want), "cd after ^C");

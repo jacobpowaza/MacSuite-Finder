@@ -23,6 +23,30 @@ env:
   APPIMAGE_RUNTIME_SHA256: "617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46"
 
 jobs:
+  security:
+    uses: ./.github/workflows/security.yml
+
+  test:
+    # Match the release build's system libraries and shell implementations.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libwayland-dev \
+            dbus git librsvg2-bin ca-certificates
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: release-test
+      - name: Tests
+        run: tools/dev/isolated cargo test --workspace --locked
+
   build:
     # Ubuntu 22.04 (glibc 2.35) so the binary runs on current and most older distributions.
     runs-on: ubuntu-22.04
@@ -50,15 +74,11 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: release-build
 
       - name: Validate packaging files
         run: packaging/validate.sh
-
-      - name: Tests
-        run: tools/dev/isolated cargo test --workspace --locked
-
-      - name: Remove test build products
-        run: cargo clean --profile dev
 
       - name: Build release binaries
         run: packaging/build-release.sh
@@ -110,7 +130,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: build
+    needs: [security, test, build]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

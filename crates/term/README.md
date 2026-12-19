@@ -143,7 +143,7 @@ s.foreground_is_shell(); s.shell_cwd(); s.exited(); s.restart()?;
 ## Tests
 Run them with `tools/dev/cb test -p term`. They passed on 9 consecutive runs, each in about 1 s.
 
-**22 tests in total, all using `/bin/sh` explicitly** (bash in POSIX mode on the dev machine). `HOME` and `HISTFILE` point into temp dirs, and every working folder is a temp dir.
+**22 tests in total.** Integration tests default to `/bin/sh` (bash in POSIX mode on Arch, dash on Ubuntu); set `MACSUITE_TEST_SHELL` to an executable path to exercise another shell. `HOME` and `HISTFILE` point into temp dirs, and every working folder is a temp dir.
 - **7 unit tests:**
   - The key-encoding table.
   - Paste encoding.
@@ -179,4 +179,4 @@ Run them with `tools/dev/cb test -p term`. They passed on 9 consecutive runs, ea
 - **OSC 52:** copy produces a `CopyToClipboard` event that the app may ignore. Reading the clipboard is always refused.
 - **Exit detection** needs pidfd (Linux 5.3 or later). On older kernels, the exit is noticed when the PTY hangs up or on the next wake-up.
 - **Shell choice:** `$SHELL` is run as a non-login interactive shell, as Linux terminal emulators usually do (Terminal.app starts login shells).
-- **Not verified with zsh or fish.** Neither is installed on the dev machine. Only `/bin/sh` (bash) was exercised.
+- **Not verified with zsh or fish.** The integration tests were exercised using bash and dash, including the canonical-mode interrupt behaviour in Arch’s libedit-enabled dash build.

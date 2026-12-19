@@ -245,6 +245,10 @@ struct State {
     osc7_cwd: Option<PathBuf>,
     /// Best guess that the shell's input line is empty (nothing typed since Return/^C/^U).
     line_empty: bool,
+    /// Ctrl+C is echoed by the terminal driver before the shell receives SIGINT.
+    /// Wait for the shell's newline before injecting a queued directory change.
+    interrupt_pending: bool,
+    interrupt_probe: Option<Instant>,
     fg_was_shell: bool,
 }
 
@@ -339,9 +343,23 @@ impl Shared {
         let mut st = self.state.lock();
         for &b in bytes {
             match b {
-                b'\r' | b'\n' | 0x03 | 0x15 => st.line_empty = true,
+                b'\r' | b'\n' | 0x15 => {
+                    st.interrupt_pending = false;
+                    st.interrupt_probe = None;
+                    st.line_empty = true;
+                }
+                0x03 => {
+                    st.interrupt_pending = true;
+                    st.interrupt_probe = Some(Instant::now() + Duration::from_millis(250));
+                    self.waker.wake();
+                    st.line_empty = false;
+                }
                 0x0c => {}
-                _ => st.line_empty = false,
+                _ => {
+                    st.interrupt_pending = false;
+                    st.interrupt_probe = None;
+                    st.line_empty = false;
+                }
             }
         }
     }
@@ -468,6 +486,9 @@ impl Session {
             Ok(CdStatus::Sent)
         } else {
             st.pending_cd = Some(path.to_path_buf());
+            if st.interrupt_probe.is_some() {
+                sh.waker.wake();
+            }
             Ok(CdStatus::Deferred)
         }
     }
@@ -902,6 +923,8 @@ impl Running {
                 known_cwd: None,
                 osc7_cwd: None,
                 line_empty: true,
+                interrupt_pending: false,
+                interrupt_probe: None,
                 fg_was_shell: true,
             }),
             out: Mutex::new(Vec::new()),
@@ -976,7 +999,12 @@ fn io_loop(sh: Arc<Shared>, mut child: Child, pidfd: Option<OwnedFd>) {
                 revents: 0,
             },
         ];
-        let timeout = match parser.sync_timeout().sync_timeout() {
+        let interrupt_deadline = {
+            let st = sh.state.lock();
+            st.interrupt_probe.filter(|_| st.pending_cd.is_some())
+        };
+        let deadline = [parser.sync_timeout().sync_timeout(), interrupt_deadline].into_iter().flatten().min();
+        let timeout = match deadline {
             Some(t) => t.saturating_duration_since(Instant::now()).as_millis().min(i32::MAX as u128) as i32,
             None => -1,
         };
@@ -999,7 +1027,7 @@ fn io_loop(sh: Arc<Shared>, mut child: Child, pidfd: Option<OwnedFd>) {
         }
 
         // Synchronized-update timeout expired: show what we have.
-        if rc == 0 && parser.sync_timeout().sync_timeout().is_some() {
+        if rc == 0 && parser.sync_timeout().sync_timeout().is_some_and(|t| Instant::now() >= t) {
             parser.stop_sync(&mut *sh.term.lock());
             screen_changed = true;
         }
@@ -1016,6 +1044,7 @@ fn io_loop(sh: Arc<Shared>, mut child: Child, pidfd: Option<OwnedFd>) {
         if master_open && fds[1].revents & (libc::POLLIN | libc::POLLHUP | libc::POLLERR) != 0 {
             let mut processed = 0usize;
             let mut found_cwd = None;
+            let mut saw_newline = false;
             let mut replies: Vec<u8> = Vec::new();
             let palette = sh.state.lock().palette;
             let mut title: Option<Option<String>> = None;
@@ -1028,6 +1057,7 @@ fn io_loop(sh: Arc<Shared>, mut child: Child, pidfd: Option<OwnedFd>) {
                     }
                     Ok(Some(n)) => {
                         let bytes = &buf[..n];
+                        saw_newline |= bytes.contains(&b'\n');
                         if let Some(p) = osc7.feed(bytes) {
                             found_cwd = Some(p);
                         }
@@ -1060,7 +1090,7 @@ fn io_loop(sh: Arc<Shared>, mut child: Child, pidfd: Option<OwnedFd>) {
                     st.events.append(&mut evs);
                     new_events = true;
                 }
-                if child_alive && follow_directory(&sh, found_cwd) {
+                if child_alive && follow_directory(&sh, found_cwd, saw_newline) {
                     new_events = true;
                 }
             }
@@ -1071,6 +1101,20 @@ fn io_loop(sh: Arc<Shared>, mut child: Child, pidfd: Option<OwnedFd>) {
         if child_alive && pidfd.is_none() && try_reap(&sh, &mut child, !master_open) {
             child_alive = false;
             new_events = true;
+        }
+
+        // Some canonical-mode shells (including dash with libedit) echo Ctrl+C but
+        // remain in a read until Return. Give the normal prompt time to arrive; if it
+        // does not, submit a single empty line to acknowledge the interrupt. Never
+        // do this for a foreground job, an edited line, or a raw-mode application.
+        if child_alive {
+            let mut st = sh.state.lock();
+            if st.pending_cd.is_some() && st.interrupt_probe.is_some_and(|t| Instant::now() >= t) {
+                st.interrupt_probe = None;
+                if pty::foreground_pgrp(sh.fd()) == Some(sh.pid) && pty::canonical_interrupts(sh.fd()) {
+                    sh.queue_write(b"\r");
+                }
+            }
         }
 
         sh.signal(screen_changed, new_events);
@@ -1175,7 +1219,7 @@ fn drain_listener(
 
 /// Directory following, run after output arrives: send a deferred `cd` once the shell is idle,
 /// and notice cwd changes. Returns true when an event was queued.
-fn follow_directory(sh: &Shared, osc7: Option<PathBuf>) -> bool {
+fn follow_directory(sh: &Shared, osc7: Option<PathBuf>, saw_newline: bool) -> bool {
     let fg_shell = pty::foreground_pgrp(sh.fd()) == Some(sh.pid);
     if !fg_shell {
         sh.state.lock().fg_was_shell = false;
@@ -1183,9 +1227,11 @@ fn follow_directory(sh: &Shared, osc7: Option<PathBuf>) -> bool {
     }
     let (send, known, expected, osc7_cwd) = {
         let mut st = sh.state.lock();
-        if !st.fg_was_shell {
-            // A job just ended and the shell is printing its prompt: the line is empty.
+        if !st.fg_was_shell || (st.interrupt_pending && saw_newline) {
+            // A job ended, or the shell acknowledged an interrupt. Its line is empty.
             st.line_empty = true;
+            st.interrupt_pending = false;
+            st.interrupt_probe = None;
         }
         st.fg_was_shell = true;
         if let Some(p) = osc7 {
