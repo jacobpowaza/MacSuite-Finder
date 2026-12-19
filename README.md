@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/media/logo.svg" width="128" alt="Finder logo">
+<a href="https://support.apple.com/guide/mac-help/organize-your-files-in-the-finder-mchle9f0a1b2/mac"><img src="https://ipcdn-web.apple.com/assets/v2/web/26b08bf9-9c7d-4015-90a3-0c6a4afc88a8" width="96" height="96" alt="macOS Finder icon"></a>
 
 # MacSuite Finder
 
@@ -184,4 +184,4 @@ Bug reports and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.m
 ## License
 
 MIT, see [LICENSE](LICENSE). Dependency licences are checked with `cargo deny` (`deny.toml`).
-Finder ships only original icons, symbols and sounds and no Apple assets.
+Finder ships original icons, symbols and sounds. The README header references the macOS Finder icon hosted by Apple. MacSuite Finder is an independent Linux project.
