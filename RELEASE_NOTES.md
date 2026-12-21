@@ -1,4 +1,4 @@
-# Finder 0.1.1 — first public release
+# MacSuite File Manager 0.1.1 — first public release
 
 A file manager for Linux with icon, list, column and gallery views, tabs and split view, tags,
 Quick Look, search, an undoable operation queue and the Trash. Wayland and X11. Best with

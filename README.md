@@ -1,10 +1,10 @@
 <div align="center">
 
-<a href="https://support.apple.com/guide/mac-help/organize-your-files-in-the-finder-mchle9f0a1b2/mac"><img src="https://ipcdn-web.apple.com/assets/v2/web/26b08bf9-9c7d-4015-90a3-0c6a4afc88a8" width="96" height="96" alt="macOS Finder icon"></a>
+<img src="docs/media/logo.svg" width="128" alt="MacSuite File Manager logo">
 
-# MacSuite Finder
+# Finder-Esque File Manager
 
-<sub>A native file manager for Linux, Wayland and X11.</sub>
+<sub>MacSuite File Manager · A native file manager for Linux, Wayland and X11.</sub>
 
 [![Release](https://img.shields.io/github/v/release/jacobpowaza/MacSuite-Finder?style=flat-square&label=release)](https://github.com/jacobpowaza/MacSuite-Finder/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
@@ -26,7 +26,7 @@
 
 ## Introduction
 
-Finder is a fast, native file manager for Linux with a calm, Apple-inspired interface. It has
+MacSuite File Manager is a fast, native file manager for Linux with an Apple-inspired interface. It has
 icon, list, column and gallery views, tabs and split view, colour tags, Quick Look, fast search,
 an undoable file-operation queue and a real Trash. It draws its own title bar, runs on Wayland
 and X11, and needs no particular desktop or window manager. It is written in Rust.
@@ -184,4 +184,4 @@ Bug reports and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.m
 ## License
 
 MIT, see [LICENSE](LICENSE). Dependency licences are checked with `cargo deny` (`deny.toml`).
-Finder ships original icons, symbols and sounds. The README header references the macOS Finder icon hosted by Apple. MacSuite Finder is an independent Linux project.
+MacSuite File Manager ships original icons, symbols and sounds. It is an independent Linux project.

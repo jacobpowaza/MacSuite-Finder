@@ -160,10 +160,10 @@ jobs:
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
             gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber files/*
-            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file notes.md
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "MacSuite File Manager ${TAG#v}" --notes-file notes.md
           else
             gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
-              --title "Finder ${TAG#v}" --notes-file notes.md files/*
+              --title "MacSuite File Manager ${TAG#v}" --notes-file notes.md files/*
           fi
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir uploaded
           (cd uploaded && sha256sum -c SHA256SUMS && cmp SHA256SUMS.sig ../files/SHA256SUMS.sig)
