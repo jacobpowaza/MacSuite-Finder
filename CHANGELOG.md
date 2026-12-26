@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- Dragging files onto a folder on the same drive now moves them instead of leaving a duplicate behind. Some compositors (seen on Hyprland) answered "copy" to Finder's own drags. Hold Alt (⌥) or Ctrl to copy.
+
 ## 0.1.1
 
 First public release.

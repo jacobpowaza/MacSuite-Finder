@@ -34,7 +34,7 @@ and X11, and needs no particular desktop or window manager. It is written in Rus
 It is designed to be a daily-use file manager first. [MacShell](https://github.com/jacobpowaza/MacShell-LinuxMint-Cinnamon)
 gives the most integrated experience, but Finder does not depend on MacShell or Hyprland.
 
-> **Status: 0.1.1, first public release.** See [Known limitations](#known-limitations).
+> **Status: 0.1.2.** See [Known limitations](#known-limitations).
 
 ## Download and installation
 

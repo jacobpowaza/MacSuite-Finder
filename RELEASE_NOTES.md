@@ -1,8 +1,7 @@
-# MacSuite File Manager 0.1.1 — first public release
+# MacSuite File Manager 0.1.2
 
-A file manager for Linux with icon, list, column and gallery views, tabs and split view, tags,
-Quick Look, search, an undoable operation queue and the Trash. Wayland and X11. Best with
-MacShell, fully usable without it.
+## Fixed
+- Dragging files onto a folder on the same drive now moves them instead of leaving a duplicate behind. Some compositors (seen on Hyprland) answered "copy" to Finder's own drags. Hold Alt (⌥) or Ctrl to copy.
 
 ## Install
 - AppImage: `chmod +x` and run.
