@@ -20,7 +20,7 @@ raw-window-handle.workspace = true
 log.workspace = true
 wayland-protocols-plasma = { version = "0.3", features = ["client"] }
 x11rb = { version = "0.13", optional = true, default-features = false, features = ["allow-unsafe-code", "cursor", "resource_manager", "render", "randr", "xfixes", "shape", "present", "dri3", "sync", "xinput", "xkb"] }
-xkbcommon = { version = "0.8", optional = true, default-features = false, features = ["x11"] }
+xkbcommon = { version = "0.9", optional = true, default-features = false, features = ["x11"] }
 
 [dev-dependencies]
 wgpu.workspace = true
