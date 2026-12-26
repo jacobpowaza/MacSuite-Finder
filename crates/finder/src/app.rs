@@ -1892,7 +1892,8 @@ impl FinderApp {
         let to_trash = dest == Some(DropDest::Trash);
         let dest = dest_dir;
         let copy_pref = || {
-            let alt = p.modifiers().alt;
+            let mods = p.modifiers();
+            let copy_key = mods.alt || mods.ctrl;
             let same_dev = |a: &std::path::Path| {
                 use std::os::unix::fs::MetadataExt;
                 match (std::fs::metadata(a), std::fs::metadata(&dest)) {
@@ -1900,8 +1901,11 @@ impl FinderApp {
                     _ => false,
                 }
             };
-            alt || self.drag_sources.iter().any(|p|p.starts_with(fsx::archive::archive_cache_dir())) || self.drag_sources.is_empty() || !self.drag_sources.iter().all(|s| same_dev(s))
+            copy_key || self.drag_sources.iter().any(|p|p.starts_with(fsx::archive::archive_cache_dir())) || self.drag_sources.is_empty() || !self.drag_sources.iter().all(|s| same_dev(s))
         };
+        // For our own drags Finder's rule decides; the compositor's answer is only trusted for
+        // drags from other apps (some answer "copy" whatever we prefer, leaving duplicates).
+        let own_copy = matches!(ev, Event::DropData { .. }) && copy_pref();
         match ev {
             Event::DndEnter { mime_types, .. } => {
                 if mime_types.iter().any(|m| m == "text/uri-list") && (to_trash || dest_ok(&dest)) {
@@ -1953,11 +1957,12 @@ impl FinderApp {
                     }
                     return Some(true);
                 }
+                let moving = drop_moves(&self.drag_sources, &sources, own_copy, *action);
                 // Dropping items onto their own folder (or a folder onto itself or into its own
                 // contents) does nothing.
                 let sources: Vec<PathBuf> = sources.into_iter().filter(|s| s.parent() != Some(dest.as_path()) && !dest.starts_with(s)).collect();
                 if !sources.is_empty() {
-                    let spec = if !cached && action.move_ && !action.copy { fsx::JobSpec::Move { sources, dest_dir: dest } } else { fsx::JobSpec::Copy { sources, dest_dir: dest } };
+                    let spec = if !cached && moving { fsx::JobSpec::Move { sources, dest_dir: dest } } else { fsx::JobSpec::Copy { sources, dest_dir: dest } };
                     self.run_actions(p, win, vec![AppAction::Job(spec)]);
                     p.activate(win);
                 }
@@ -2810,5 +2815,37 @@ fn row_title(m: &ui::menu::MenuItem<Cmd>) -> Option<&str> {
         MenuItem::Header(t) => Some(t),
         MenuItem::SelectionPreview { title, .. } => Some(title),
         MenuItem::Separator | MenuItem::Tags { .. } => None,
+    }
+}
+
+/// Whether dropped files are moved rather than copied. `dragged` is what this process is
+/// dragging (empty for another app's drag).
+fn drop_moves(dragged: &[PathBuf], dropped: &[PathBuf], own_copy: bool, action: platform::DndActions) -> bool {
+    if !dragged.is_empty() && dropped.iter().all(|p| dragged.contains(p)) {
+        !own_copy
+    } else {
+        action.move_ && !action.copy
+    }
+}
+
+#[cfg(test)]
+mod drop_tests {
+    use super::drop_moves;
+    use platform::DndActions;
+    use std::path::PathBuf;
+
+    #[test]
+    fn own_drags_move_even_when_the_compositor_says_copy() {
+        let files = [PathBuf::from("/a/x")];
+        assert!(drop_moves(&files, &files, false, DndActions::COPY));
+        assert!(drop_moves(&files, &files, false, DndActions::NONE));
+        assert!(!drop_moves(&files, &files, true, DndActions::MOVE));
+    }
+
+    #[test]
+    fn other_apps_drags_follow_the_negotiated_action() {
+        let dropped = [PathBuf::from("/a/x")];
+        assert!(!drop_moves(&[], &dropped, false, DndActions::COPY));
+        assert!(drop_moves(&[], &dropped, false, DndActions::MOVE));
     }
 }
