@@ -10,6 +10,6 @@ description = "Procedurally synthesized interface sound effects and a low-latenc
 log = "0.4"
 # libpulse is loaded at runtime with dlopen so that a machine without it
 # still runs Finder (silently, without sounds) instead of failing to start.
-libloading = "0.8"
+libloading = "0.9"
 
 [dev-dependencies]
